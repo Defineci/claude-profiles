@@ -57,7 +57,7 @@ TESTLANG=en dotnet tests/Verify/bin/Release/net8.0/Verify.dll   # TESTLANG=tr ru
 
 ## Releasing (maintainers)
 
-Push a tag such as `v1.3.0`. The GitHub Actions workflow builds the app and installer on Windows and attaches `ClaudeProfiles-Setup.exe`, `ClaudeProfiles-Portable.exe` and `SHA256SUMS.txt` to the release. The in-app updater looks for `ClaudeProfiles-Setup.exe` on the latest release. The version number comes from the tag.
+Raise `<Version>` in `src/ClaudeLauncher/ClaudeLauncher.csproj` and push to `main`. When no release `v<Version>` exists yet, the GitHub Actions workflow builds the app and installer on Windows, creates the tag and release, and attaches `ClaudeProfiles-Setup.exe`, `ClaudeProfiles-Portable.exe` and `SHA256SUMS.txt` to the release. The in-app updater looks for `ClaudeProfiles-Setup.exe` on the latest release. The version number comes from the `.csproj`.
 
 ## Adding a language
 
