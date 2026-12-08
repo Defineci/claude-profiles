@@ -1,1 +1,68 @@
-# claude-profiles
+# Claude Profiles
+
+**Run several Claude Desktop accounts side by side on Windows.**
+
+Claude Profiles is a small tray app. Each account you add gets its own Claude window with its own sign-in, so you can switch between a personal and a work account (or more) without signing out. Settings, MCP servers and skills you set up once are shared with every profile.
+
+English is the default language. Turkish (Türkçe) can be selected in **Settings → Language**. Türkçe açıklama için: [README.tr.md](README.tr.md).
+
+> **Unofficial project.** Claude Profiles is a community tool. It is not made by, affiliated with or endorsed by Anthropic. "Claude" is a trademark of Anthropic. You need the official Claude desktop app installed.
+
+## Features
+
+- **Profiles** – every account runs in its own Claude window and data folder. Left-click the tray icon for a quick panel, right-click for *Open* / *Exit*.
+- **Skill library** – add a skill (`.zip` or folder with a `SKILL.md`) once and every profile can use it, through a small built-in bridge (`claude-skills`).
+- **MCP servers** – paste an MCP server's JSON (or a one-line command) once and it is written to every profile's `claude_desktop_config.json`. You can also import servers that already exist in your main Claude, in the profiles, or in earlier backups.
+- **Sync** – copies settings and extensions from your main Claude to the other profiles. It *adds to* each profile's MCP servers and never deletes the ones a profile already has. A backup of the config is made before every change.
+- **Start with Windows** (optional), tray balloon on updates, and a **Diagnostics** page that produces a report you can attach to a bug report (paths and key names only, no account or chat data).
+- **Updates** – checks the GitHub Releases page of this project on start (can be turned off) and can install the new version for you.
+
+## Install
+
+1. Install the official Claude desktop app and sign in once with your main account.
+2. Download **`ClaudeProfiles-Setup.exe`** from the [latest release](https://github.com/Defineci/claude-profiles/releases/latest) and run it. No administrator rights are needed.
+   Prefer no installer? Download `ClaudeProfiles-Portable.exe` instead and keep it in a permanent folder (the skill bridge remembers the exe's path).
+3. Start **Claude Profiles**, press **Add account**, and sign in to the new account in the window that opens.
+
+Windows SmartScreen may warn about an unknown publisher because the files are not code-signed. Choose **More info → Run anyway**. Checksums are published next to the files (`SHA256SUMS.txt`) and the whole source is in this repository.
+
+Requirements: Windows 10/11 (x64) and the Claude desktop app. The .NET runtime is bundled.
+
+## How it works
+
+- A profile is just a separate Claude data folder: the app starts `claude.exe --user-data-dir=<folder>\profilN`. Profile folders live in `%LOCALAPPDATA%\ClaudeLauncher\Profiles` by default (or in `C:\ClaudeProfiles` if that folder already exists). Change it in *Settings*.
+- The skill bridge is this same exe started as `ClaudeProfiles.exe --mcp`. It is registered as the `claude-skills` MCP server in each profile and serves the skills from the library. Skills do not appear in Claude's own *Customize → Skills* list, but Claude can read and follow them.
+- Changes to MCP servers or the bridge take effect after Claude windows are reopened.
+- Settings and the log are stored in `%LOCALAPPDATA%\ClaudeLauncher`.
+
+## Privacy
+
+No telemetry, no account, no background service. The only network request the app makes is the optional update check to `api.github.com` (and the download from `github.com` when you choose to update). It sends nothing about you or your accounts. Uninstalling removes the skill bridge entry from your profiles; your profiles, accounts and skills are not deleted.
+
+## Build from source
+
+Requires the .NET 8 SDK on Windows.
+
+```bat
+build.bat                 :: dist\ClaudeProfiles.exe (single file, self-contained)
+build.bat installer       :: also installer-out\ClaudeProfiles-Setup.exe (needs Inno Setup 6)
+```
+
+The non-UI logic is covered by a console test harness that also runs on Linux/macOS:
+
+```sh
+dotnet build tests/Verify/Verify.csproj -c Release
+TESTLANG=en dotnet tests/Verify/bin/Release/net8.0/Verify.dll   # TESTLANG=tr runs it with the Turkish UI
+```
+
+## Releasing (maintainers)
+
+Push a tag such as `v1.3.0`. The GitHub Actions workflow builds the app and installer on Windows and attaches `ClaudeProfiles-Setup.exe`, `ClaudeProfiles-Portable.exe` and `SHA256SUMS.txt` to the release. The in-app updater looks for `ClaudeProfiles-Setup.exe` on the latest release. The version number comes from the tag.
+
+## Adding a language
+
+All UI text is written as `Loc.T("English", "Türkçe")` in the source. Pull requests that add another language (or fix wording) are welcome; open an issue first if you plan a bigger change.
+
+## License
+
+[MIT](LICENSE)

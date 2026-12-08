@@ -1,0 +1,117 @@
+name: Build and release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # Fast logic tests of the non-UI code (settings, MCP config merge, skill library, bridge, updater parsing).
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Build tests
+        run: dotnet build tests/Verify/Verify.csproj -c Release
+      - name: Run tests (English UI, then Turkish UI)
+        run: |
+          set -e
+          for L in en tr; do
+            T=$(mktemp -d)
+            echo "=== language: $L"
+            (cd "$T" && TESTLANG=$L HOME="$T/home" XDG_DATA_HOME="$T/xdg" dotnet "$GITHUB_WORKSPACE/tests/Verify/bin/Release/net8.0/Verify.dll")
+          done
+
+  # The real app: WPF, so it has to be built on Windows.
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Work out the version
+        shell: pwsh
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          $ver = ''
+          if ($env:REF_TYPE -eq 'tag') { $ver = $env:REF_NAME.TrimStart('v') }
+          if (-not $ver) {
+            $xml = [xml](Get-Content src/ClaudeLauncher/ClaudeLauncher.csproj)
+            $ver = ($xml.Project.PropertyGroup | ForEach-Object { $_.Version } | Where-Object { $_ } | Select-Object -First 1)
+          }
+          Write-Host "Version: $ver"
+          "VERSION=$ver" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Publish (single-file, self-contained)
+        shell: pwsh
+        run: >
+          dotnet publish src/ClaudeLauncher/ClaudeLauncher.csproj -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true
+          "-p:Version=$env:VERSION" -o dist
+
+      - name: Make sure Inno Setup is available
+        shell: pwsh
+        run: |
+          $cands = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe")
+          $iscc = $cands | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $iscc) {
+            choco install innosetup -y --no-progress
+            $iscc = $cands | Where-Object { Test-Path $_ } | Select-Object -First 1
+          }
+          if (-not $iscc) { throw 'Inno Setup was not found' }
+          "ISCC=$iscc" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Create the installer
+        shell: pwsh
+        run: '& $env:ISCC "/DAppVersion=$env:VERSION" installer/Setup.iss'
+
+      - name: Collect release files
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path out | Out-Null
+          Copy-Item installer-out/ClaudeProfiles-Setup.exe out/ClaudeProfiles-Setup.exe
+          Copy-Item dist/ClaudeProfiles.exe out/ClaudeProfiles-Portable.exe
+          Get-FileHash out/* -Algorithm SHA256 | ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" } | Out-File out/SHA256SUMS.txt -Encoding ascii
+          Get-ChildItem out | Format-Table Name, Length
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: claude-profiles-windows
+          path: out/*
+          if-no-files-found: error
+
+  # Only for version tags (v1.2.3): publishes the files on the GitHub Releases page.
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [test, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: claude-profiles-windows
+          path: out
+      - name: Create or update the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+            gh release upload "$TAG" out/* --clobber --repo "$REPO"
+          else
+            gh release create "$TAG" out/* --repo "$REPO" --title "Claude Profiles $TAG" --generate-notes
+          fi

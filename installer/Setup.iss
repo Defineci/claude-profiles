@@ -1,0 +1,96 @@
+﻿; Claude Profiles - Inno Setup 6 installer script
+; Built by the GitHub release workflow, or locally with:  build.bat installer
+; Command line:  ISCC.exe installer\Setup.iss   (needs dist\ClaudeProfiles.exe first)
+; The version is read from the exe, so the only place to change it is <Version> in the .csproj.
+; CI can override it with /DAppVersion=1.2.3
+
+#define AppName "Claude Profiles"
+#define AppExe "ClaudeProfiles.exe"
+#define SourceExe "..\dist\ClaudeProfiles.exe"
+#ifndef AppVersion
+  #define FullVersion GetVersionNumbersString(SourceExe)
+  #define AppVersion Copy(FullVersion, 1, RPos(".", FullVersion) - 1)
+#endif
+
+[Setup]
+; Keep this GUID: it is how Windows recognises an upgrade of the same app.
+AppId={{6F2B8C1E-4D7A-4B35-9E0C-A1D83F5C7B92}
+AppName={#AppName}
+AppVersion={#AppVersion}
+AppVerName={#AppName} {#AppVersion}
+AppPublisher=Claude Profiles (community project)
+AppPublisherURL=https://github.com/Defineci/claude-profiles
+AppSupportURL=https://github.com/Defineci/claude-profiles/issues
+AppUpdatesURL=https://github.com/Defineci/claude-profiles/releases
+DefaultDirName={autopf}\ClaudeProfiles
+DefaultGroupName={#AppName}
+DisableProgramGroupPage=yes
+PrivilegesRequired=lowest
+OutputDir=..\installer-out
+OutputBaseFilename=ClaudeProfiles-Setup
+SetupIconFile=..\src\ClaudeLauncher\Assets\app.ico
+UninstallDisplayIcon={app}\{#AppExe}
+Compression=lzma2
+SolidCompression=yes
+WizardStyle=modern
+
+[Languages]
+Name: "english"; MessagesFile: "compiler:Default.isl"
+#if FileExists(CompilerPath + "Languages\Turkish.isl")
+Name: "turkish"; MessagesFile: "compiler:Languages\Turkish.isl"
+#endif
+
+[CustomMessages]
+english.DesktopIcon=Create a desktop shortcut
+english.StartWithWindows=Start with Windows (in the background, in the system tray)
+english.LaunchApp=Start Claude Profiles now
+#if FileExists(CompilerPath + "Languages\Turkish.isl")
+[CustomMessages]
+turkish.DesktopIcon=Masaüstüne kısayol ekle
+turkish.StartWithWindows=Windows ile birlikte başlat (arka planda, görev çubuğunda)
+turkish.LaunchApp=Claude Profiles'ı şimdi başlat
+#endif
+
+[Tasks]
+Name: "desktopicon"; Description: "{cm:DesktopIcon}"; Flags: unchecked
+Name: "startup"; Description: "{cm:StartWithWindows}"; Flags: unchecked
+
+[Files]
+Source: "{#SourceExe}"; DestDir: "{app}"; Flags: ignoreversion
+
+[Icons]
+Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"
+Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
+
+[Registry]
+; Same entry the app's own "Start with Windows" switch writes (same value name and format).
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "ClaudeProfiles"; ValueData: """{app}\{#AppExe}"" --minimized"; Tasks: startup
+
+[Run]
+; Normal install: the usual "start now" checkbox on the last page.
+Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchApp}"; Flags: nowait postinstall skipifsilent
+; Update started from inside the app (silent): start the new version again.
+Filename: "{app}\{#AppExe}"; Flags: nowait runasoriginaluser; Check: RelaunchRequested
+
+[UninstallRun]
+; 1) remove the skill bridge entry from the profiles' settings  2) close running copies  3) remove the startup entry
+Filename: "{app}\{#AppExe}"; Parameters: "--cleanup"; Flags: runhidden waituntilterminated; RunOnceId: "RemoveBridge"
+Filename: "{sys}\taskkill.exe"; Parameters: "/F /IM {#AppExe}"; Flags: runhidden waituntilterminated; RunOnceId: "CloseApp"
+Filename: "{sys}\reg.exe"; Parameters: "delete ""HKCU\Software\Microsoft\Windows\CurrentVersion\Run"" /v ClaudeProfiles /f"; Flags: runhidden waituntilterminated; RunOnceId: "RemoveStartup"
+Filename: "{sys}\reg.exe"; Parameters: "delete ""HKCU\Software\Microsoft\Windows\CurrentVersion\Run"" /v ClaudeProfilleri /f"; Flags: runhidden waituntilterminated; RunOnceId: "RemoveOldStartup"
+
+[Code]
+// Before installing or updating, close running copies (the tray app and the --mcp bridge processes
+// that Claude started); otherwise the exe is "in use" and cannot be replaced.
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+var
+  ResultCode: Integer;
+begin
+  Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /IM {#AppExe}', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  Result := '';
+end;
+
+function RelaunchRequested: Boolean;
+begin
+  Result := ExpandConstant('{param:RELAUNCH|0}') = '1';
+end;
