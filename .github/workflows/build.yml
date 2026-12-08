@@ -83,7 +83,9 @@ jobs:
           New-Item -ItemType Directory -Force -Path out | Out-Null
           Copy-Item installer-out/ClaudeProfiles-Setup.exe out/ClaudeProfiles-Setup.exe
           Copy-Item dist/ClaudeProfiles.exe out/ClaudeProfiles-Portable.exe
-          Get-FileHash out/* -Algorithm SHA256 | ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" } | Out-File out/SHA256SUMS.txt -Encoding ascii
+          # Collect the hashes first, then write the file (writing while Get-FileHash still lists the folder locks it).
+          $sums = @(Get-FileHash out/* -Algorithm SHA256 | ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" })
+          Set-Content -Path out/SHA256SUMS.txt -Value $sums -Encoding ascii
           Get-ChildItem out | Format-Table Name, Length
 
       - uses: actions/upload-artifact@v4
