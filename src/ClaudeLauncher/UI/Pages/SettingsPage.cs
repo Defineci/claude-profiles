@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using ClaudeLauncher.Core;
 using Microsoft.Win32;
 
@@ -15,12 +16,9 @@ public class SettingsPage : PageBase
     protected override void Build()
     {
         // ---- Language ----
-        bool isTr = Loc.IsTurkish;
-        var btnEn = Btn("English", () => SetLanguage(Loc.English), isTr ? "BtnGhost" : "BtnPrimary");
-        var btnTr = Btn("Türkçe", () => SetLanguage(Loc.Turkish), isTr ? "BtnPrimary" : "BtnGhost");
         var lang = Ui.SettingRow(Loc.T("Language", "Dil"),
-            Loc.T("The app restarts to apply the new language.", "Yeni dilin uygulanması için uygulama yeniden başlar."),
-            Ui.Row(btnEn, btnTr));
+            Loc.T("Starts as the language you picked in the setup. The app restarts to apply a change.", "Kurulumda seçtiğin dille başlar. Değişiklik için uygulama yeniden başlar."),
+            LanguageDropdown());
         Add(Ui.Card(lang));
 
         // ---- Locations ----
@@ -78,6 +76,35 @@ public class SettingsPage : PageBase
         var b = Ui.Btn(text, a, null, style);
         b.Margin = new Thickness(0, 0, 8, 0);
         return b;
+    }
+
+    /// <summary>A button that opens a small themed list (English / Türkçe), like a drop-down box.</summary>
+    UIElement LanguageDropdown()
+    {
+        var label = new StackPanel { Orientation = Orientation.Horizontal };
+        label.Children.Add(Ui.Text(Loc.IsTurkish ? "Türkçe" : "English", 13));
+        var chevron = Ui.Icon("\uE70D", 11, Theme.Muted);
+        chevron.Margin = new Thickness(12, 2, 0, 0);
+        label.Children.Add(chevron);
+
+        var btn = new Button { Style = Theme.Style("BtnGhost"), Content = label, MinWidth = 150 };
+        btn.Click += (s, e) =>
+        {
+            var cm = new ContextMenu { Style = Theme.Style("CtxMenu"), PlacementTarget = btn, Placement = PlacementMode.Bottom };
+            foreach (var opt in new[] { new[] { Loc.English, "English" }, new[] { Loc.Turkish, "Türkçe" } })
+            {
+                string code = opt[0];
+                var item = new MenuItem
+                {
+                    Header = (code == Loc.Language ? "✓   " : "      ") + opt[1],
+                    Style = Theme.Style("CtxItemNormal")
+                };
+                item.Click += (s2, e2) => SetLanguage(code);
+                cm.Items.Add(item);
+            }
+            cm.IsOpen = true;
+        };
+        return btn;
     }
 
     void SetLanguage(string code)

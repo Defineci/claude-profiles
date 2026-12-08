@@ -56,6 +56,12 @@ public static class Harness
         Check("Turkish is kept after reload", Loc.IsTurkish && Loc.T("Hello", "Merhaba") == "Merhaba", Loc.Language);
         Settings.Current.Language = "xx"; Settings.Save(); Settings.Reload();
         Check("unknown language falls back to English", Loc.Language == "en");
+        var inst = new AppSettings { Language = "en" };
+        Check("install language is adopted once", Settings.ApplyInstallLanguage(inst, "tr") && inst.Language == "tr" && inst.AppliedInstallLanguage == "tr");
+        inst.Language = "en";   // person switched back in Settings
+        Check("same install language does not override the Settings choice", !Settings.ApplyInstallLanguage(inst, "tr") && inst.Language == "en");
+        Check("a different install language (re-install) is adopted", Settings.ApplyInstallLanguage(inst, "en") && inst.Language == "en" && inst.AppliedInstallLanguage == "en");
+        Check("junk install language is ignored", !Settings.ApplyInstallLanguage(inst, "de") && !Settings.ApplyInstallLanguage(inst, null) && !Settings.ApplyInstallLanguage(null, "tr"));
         var want = Environment.GetEnvironmentVariable("TESTLANG");
         if (want == "tr") { Settings.Current.Language = "tr"; Settings.Save(); Settings.Reload(); }
         Console.WriteLine("  (rest of the tests run in: " + Loc.Language + ")");

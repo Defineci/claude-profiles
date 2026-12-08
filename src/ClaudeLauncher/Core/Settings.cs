@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using System.Text.Json;
+using Microsoft.Win32;
 
 namespace ClaudeLauncher.Core;
 
@@ -26,6 +27,8 @@ public class AppSettings
     public bool TrayHintShown { get; set; } = false;
     /// <summary>UI language: "en" (default) or "tr".</summary>
     public string Language { get; set; } = "en";
+    /// <summary>The language the installer was last run in (HKCU\Software\ClaudeProfiles\InstallLanguage) that was already applied.</summary>
+    public string AppliedInstallLanguage { get; set; } = "";
     /// <summary>Look for a newer version on GitHub when the app starts.</summary>
     public bool CheckUpdates { get; set; } = true;
     /// <summary>UTC time (ISO 8601) of the last automatic update check.</summary>
@@ -68,6 +71,7 @@ public static class Settings
             if (s.DisabledSkills == null) s.DisabledSkills = new List<string>();
             if (s.ProfileNames == null) s.ProfileNames = new Dictionary<string, string>();
             if (s.Language != "tr") s.Language = "en";
+            if (ApplyInstallLanguage(s, ReadInstallLanguage())) dirty = true;
             if (string.IsNullOrWhiteSpace(s.Root)) { s.Root = DefaultRoot(); dirty = true; }
             s.Root = s.Root.Trim().TrimEnd('\\', '/');
             if (s.RecentMinutes < 1) s.RecentMinutes = 30;
@@ -75,6 +79,33 @@ public static class Settings
             _cur = s;
             if (dirty) Save();
         }
+    }
+
+    /// <summary>
+    /// The setup program asks for a language and stores it in the registry. The first time the app sees a
+    /// new value it adopts it as the UI language (later changes on the Settings page stay in effect).
+    /// Returns true when the settings were changed.
+    /// </summary>
+    public static bool ApplyInstallLanguage(AppSettings s, string installLang)
+    {
+        if (s == null || (installLang != "en" && installLang != "tr")) return false;
+        if (s.AppliedInstallLanguage == installLang) return false;
+        s.Language = installLang;
+        s.AppliedInstallLanguage = installLang;
+        return true;
+    }
+
+    static string ReadInstallLanguage()
+    {
+        try
+        {
+            using (var k = Registry.CurrentUser.OpenSubKey(@"Software\ClaudeProfiles"))
+            {
+                var v = k == null ? null : k.GetValue("InstallLanguage") as string;
+                return string.IsNullOrEmpty(v) ? null : v.Trim().ToLowerInvariant();
+            }
+        }
+        catch { return null; }   // not Windows, or no access: nothing to apply
     }
 
     public static void Save()

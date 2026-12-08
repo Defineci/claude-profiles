@@ -44,11 +44,13 @@ Name: "turkish"; MessagesFile: "compiler:Languages\Turkish.isl"
 english.DesktopIcon=Create a desktop shortcut
 english.StartWithWindows=Start with Windows (in the background, in the system tray)
 english.LaunchApp=Start Claude Profiles now
+english.LangCode=en
 #if FileExists(CompilerPath + "Languages\Turkish.isl")
 [CustomMessages]
 turkish.DesktopIcon=Masaüstüne kısayol ekle
 turkish.StartWithWindows=Windows ile birlikte başlat (arka planda, görev çubuğunda)
 turkish.LaunchApp=Claude Profiles'ı şimdi başlat
+turkish.LangCode=tr
 #endif
 
 [Tasks]
@@ -63,6 +65,9 @@ Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
 
 [Registry]
+; The language picked in this setup becomes the app's language (the app reads it on its next start; the
+; Settings page can still change it later). A silent update keeps whatever the person chose in the app.
+Root: HKCU; Subkey: "Software\ClaudeProfiles"; ValueType: string; ValueName: "InstallLanguage"; ValueData: "{cm:LangCode}"; Flags: uninsdeletekey; Check: not WizardSilent
 ; Same entry the app's own "Start with Windows" switch writes (same value name and format).
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "ClaudeProfiles"; ValueData: """{app}\{#AppExe}"" --minimized"; Tasks: startup
 
