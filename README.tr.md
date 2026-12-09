@@ -13,8 +13,10 @@ Varsayılan dil İngilizcedir. Türkçeyi **Ayarlar → Dil** bölümünden seç
 - **Profiller** – her hesap kendi pencerede ve kendi veri klasöründe çalışır. Tepsi simgesine sol tık: hızlı panel, sağ tık: *Aç* / *Çıkış*.
 - **Skill kütüphanesi** – bir skill'i (`.zip` ya da içinde `SKILL.md` olan klasör) bir kez ekle, tüm profiller küçük bir köprü (`claude-skills`) üzerinden kullanır.
 - **MCP sunucuları** – bir MCP sunucusunun JSON kodunu (ya da tek satırlık komutunu) bir kez yapıştır; her profilin `claude_desktop_config.json` dosyasına yazılır. Ana Claude'da, profillerde ve eski yedeklerde olan sunucuları içe aktarabilirsin.
-- **Senkron** – ana Claude'daki ayarları ve uzantıları diğer profillere kopyalar. Profillerin MCP sunucularına *ekleme* yapar, profilin kendi sunucularını silmez. Her değişiklikten önce config'in yedeği alınır.
-- İsteğe bağlı **Windows ile başlat**, güncelleme bildirimi ve hata bildirimine ekleyebileceğin bir **Tanı** raporu (yalnızca yollar ve anahtar adları; hesap ya da sohbet bilgisi yok).
+- **Senkron** – ana Claude'daki ayarları ve uzantıları diğer profillere kopyalar. Profillerin MCP sunucularına *ekleme* yapar, profilin kendi sunucularını silmez. Her değişiklikten önce config'in yedeği alınır. **Değişiklikleri önizle** düğmesi, senkronun neler yapacağını hiçbir şeyi değiştirmeden gösterir.
+- **Profil bazlı seçim** (isteğe bağlı) – varsayılan olarak her MCP sunucusu ve her skill tüm profillerde kullanılır. *Ayarlar → MCP sunucularını ve skill'leri profil profil seç* seçeneğini açarsan her öğede bir *Profiller* etiketi çıkar; öğeyi yalnızca bazı profillerle sınırlayabilirsin. Ayarı kapatsan da seçimlerin hatırlanır.
+- **Profil renkleri** – her profile bir renk seç (kartındaki renk düğmesi); hesaplar uygulamada ve tepsi panelinde kolay ayırt edilir.
+- İsteğe bağlı **Windows ile başlat**, güncelleme bildirimi ve hata bildirimine ekleyebileceğin bir **Tanı** raporu (yalnızca yollar ve anahtar adları; hesap ya da sohbet bilgisi yok). **Sorun bildir** düğmesi bu raporu (Windows kullanıcı adın yer tutucuyla değiştirilmiş olarak) kopyalar ve GitHub hata sayfasını açar.
 - **Güncelleme** – açılışta bu projenin GitHub Releases sayfasına bakar (kapatılabilir) ve istersen yeni sürümü senin için kurar.
 
 ## Kurulum

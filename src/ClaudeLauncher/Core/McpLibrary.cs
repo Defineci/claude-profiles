@@ -92,6 +92,7 @@ public static class McpLibrary
             if (!all.ContainsKey(name)) return false;
             all.Remove(name);
             Save(all);
+            Scope.ForgetMcp(name);
             return true;
         }
     }
@@ -229,7 +230,7 @@ public static class McpLibrary
     /// Writes the servers in the list to a claude_desktop_config.json file (overwrites ones with the same name,
     /// leaves the others alone). Does not touch the file if nothing changed. Returns null on success.
     /// </summary>
-    public static string ApplyTo(string configPath)
+    public static string ApplyTo(string configPath, int profile = 0)
     {
         try
         {
@@ -240,19 +241,42 @@ public static class McpLibrary
             if (root == null) return err + Loc.T(" (file left untouched)", " (dosyaya dokunulmadı)");
             var before = root.ToJsonString();
 
-            var servers = root["mcpServers"] as JsonObject;
-            if (servers == null) { servers = new JsonObject(); root["mcpServers"] = servers; }
-            foreach (var kv in lib)
-            {
-                if (kv.Key == McpConfig.ServerName) continue;
-                servers[kv.Key] = kv.Value == null ? null : kv.Value.DeepClone();
-            }
+            ApplyToRoot(lib, root, profile, null, null, null);
 
             if (root.ToJsonString() == before) return null;
             McpConfig.WriteRoot(configPath, root);
             return null;
         }
         catch (Exception e) { return e.Message; }
+    }
+
+    /// <summary>
+    /// The pure part of ApplyTo (also used by the sync preview): puts the servers meant for this profile into root,
+    /// and takes out library servers that are NOT meant for it (per-profile choice). Fills the optional lists.
+    /// </summary>
+    public static void ApplyToRoot(JsonObject lib, JsonObject root, int profile, List<string> added, List<string> updated, List<string> removed)
+    {
+        var servers = root["mcpServers"] as JsonObject;
+        if (servers == null) { servers = new JsonObject(); root["mcpServers"] = servers; }
+        foreach (var kv in lib)
+        {
+            if (kv.Key == McpConfig.ServerName) continue;
+            if (Scope.McpAllowed(kv.Key, profile))
+            {
+                var had = servers.ContainsKey(kv.Key);
+                var old = had && servers[kv.Key] != null ? servers[kv.Key].ToJsonString() : null;
+                var nw = kv.Value == null ? null : kv.Value.ToJsonString();
+                if (had && old == nw) continue;
+                servers[kv.Key] = kv.Value == null ? null : kv.Value.DeepClone();
+                if (had) { if (updated != null) updated.Add(kv.Key); }
+                else if (added != null) added.Add(kv.Key);
+            }
+            else if (servers.ContainsKey(kv.Key))
+            {
+                servers.Remove(kv.Key);
+                if (removed != null) removed.Add(kv.Key);
+            }
+        }
     }
 
     /// <summary>Extracts only the server with the given name from a config file.</summary>
@@ -280,7 +304,7 @@ public static class McpLibrary
         if (Load().Count == 0) return errors;
         foreach (var n in ProfileManager.Numbers())
         {
-            var err = ApplyTo(McpConfig.ConfigOf(ProfileManager.DirOf(n)));
+            var err = ApplyTo(McpConfig.ConfigOf(ProfileManager.DirOf(n)), n);
             if (err != null) errors.Add("profil" + n + ": " + err);
         }
         if (Settings.Current.McpInMain)

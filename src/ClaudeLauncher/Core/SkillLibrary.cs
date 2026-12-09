@@ -74,6 +74,15 @@ public static class SkillLibrary
         return res;
     }
 
+    /// <summary>The skills a given profile may use: enabled, and (when "Choose per profile" is on) meant for that profile.</summary>
+    public static List<SkillInfo> ListFor(int profile)
+    {
+        var res = new List<SkillInfo>();
+        foreach (var s in List())
+            if (s.Enabled && Scope.SkillAllowed(s.Id, profile)) res.Add(s);
+        return res;
+    }
+
     public static SkillInfo Find(string nameOrId)
     {
         if (string.IsNullOrWhiteSpace(nameOrId)) return null;
@@ -294,6 +303,7 @@ public static class SkillLibrary
             if (Directory.Exists(dir)) Directory.Delete(dir, true);
             Settings.Current.DisabledSkills.RemoveAll(x => string.Equals(x, id, StringComparison.OrdinalIgnoreCase));
             Settings.Save();
+            Scope.ForgetSkill(id);
             Log.Write("Skill deleted: " + id);
         }
         catch (Exception e) { Log.Write("Skill delete error: " + e.Message); }

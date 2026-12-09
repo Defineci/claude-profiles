@@ -49,7 +49,7 @@ public class ProfilePanel : FlyoutWindow
                     _tiles.Children.Add(row);
                 }
                 var pp = p;
-                row.Children.Add(MakeTile(p.N.ToString(), Theme.BadgeColor(p.N), false, Theme.DotHex(p.Dot), Tip(p),
+                row.Children.Add(MakeTile(p.N.ToString(), Theme.ProfileHex(p.N), false, Theme.DotHex(p.Dot), Tip(p),
                     () => { HideAnimated(); App.Instance.StartProfile(pp.N); }, ProfileMenu(p)));
                 i++;
             }

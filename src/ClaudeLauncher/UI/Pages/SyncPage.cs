@@ -1,4 +1,5 @@
 using System;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using ClaudeLauncher.Core;
@@ -14,6 +15,7 @@ public class SyncPage : PageBase
     string _lastLog = "";
     string _lastStatus = "";
     bool _lastOk = true;
+    bool _isPreview;
 
     public SyncPage() : base(Loc.T("Sync", "Senkron"), Loc.T("Copies settings and extensions from main Claude to the other accounts.", "Ana Claude'daki ayarları ve eklentileri diğer hesaplara kopyalar.")) { }
 
@@ -35,10 +37,15 @@ public class SyncPage : PageBase
 
         _run = Ui.Btn(_running ? Loc.T("Working…", "Çalışıyor…") : Loc.T("Sync now", "Şimdi senkronla"), Run, Theme.GSync, "BtnPrimary");
         _run.IsEnabled = !_running;
+        _run.Margin = new Thickness(0, 0, 10, 0);
+        var preview = Ui.Btn(Loc.T("Preview changes", "Değişiklikleri önizle"), Preview, Theme.GSearch);
+        preview.IsEnabled = !_running;
+        preview.ToolTip = Loc.T("Shows what a sync would change. Nothing is changed and no Claude window is closed.", "Senkronun neleri değiştireceğini gösterir. Hiçbir şey değişmez, hiçbir Claude penceresi kapanmaz.");
         _status = Ui.Text(_lastStatus, 13, _lastOk ? Theme.Ok : Theme.Danger, false, true);
         _status.Margin = new Thickness(16, 0, 0, 0);
         var runRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, 0, 0) };
         runRow.Children.Add(_run);
+        runRow.Children.Add(preview);
         runRow.Children.Add(_status);
 
         var warn = Ui.Muted(Loc.T("Open Claude windows are closed during the sync. Finish any unsaved writing first.", "Açık olan Claude pencereleri senkron sırasında kapatılır. Kaydedilmemiş yazıların varsa önce onları tamamla."));
@@ -57,7 +64,7 @@ public class SyncPage : PageBase
             Height = 220,
             Text = _lastLog
         };
-        var logTitle = Ui.Text(Loc.T("Last operation log", "Son işlem kaydı"), 14, null, true);
+        var logTitle = Ui.Text(_isPreview ? Loc.T("Preview (nothing was changed)", "Önizleme (hiçbir şey değişmedi)") : Loc.T("Last operation log", "Son işlem kaydı"), 14, null, true);
         logTitle.Margin = new Thickness(0, 0, 0, 8);
         Add(Ui.Card(Ui.Col(logTitle, _log)));
     }
@@ -69,10 +76,28 @@ public class SyncPage : PageBase
         return t;
     }
 
+    async void Preview()
+    {
+        if (_running) return;
+        _running = true;
+        Refresh();
+        try
+        {
+            var lines = await Task.Run(() => SyncService.Plan());
+            _lastLog = string.Join(Environment.NewLine, lines);
+            _lastOk = true;
+            _lastStatus = Loc.T("Preview only: nothing was changed.", "Yalnızca önizleme: hiçbir şey değişmedi.");
+        }
+        catch (Exception e) { _lastOk = false; _lastLog = ""; _lastStatus = Loc.T("Error: ", "Hata: ") + e.Message; }
+        finally { _running = false; _isPreview = true; }
+        Refresh();
+    }
+
     async void Run()
     {
         if (_running) return;
         _running = true;
+        _isPreview = false;
         _lastLog = "";
         _lastStatus = "";
         Refresh();

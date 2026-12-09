@@ -15,8 +15,13 @@ public static class Program
     public static int Main(string[] args)
     {
         // Bridge mode: Claude starts this exe with "--mcp"; no window is shown.
-        foreach (var a in args)
-            if (a == "--mcp") return McpBridge.Run();
+        if (Array.IndexOf(args, "--mcp") >= 0)
+        {
+            int profile = 0;
+            int pi = Array.IndexOf(args, "--profile");
+            if (pi >= 0 && pi + 1 < args.Length) int.TryParse(args[pi + 1], out profile);
+            return McpBridge.Run(profile);
+        }
 
         // Uninstall cleanup: called by the uninstaller; no window is shown.
         // Removes the "claude-skills" bridge entry from the profiles' settings (the exe is about to disappear).

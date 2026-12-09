@@ -25,6 +25,17 @@ public class AppSettings
     public List<string> DisabledSkills { get; set; } = new List<string>();
     public Dictionary<string, string> ProfileNames { get; set; } = new Dictionary<string, string>();
     public bool TrayHintShown { get; set; } = false;
+    /// <summary>
+    /// Off (default): every MCP server and skill goes to every profile.
+    /// On: the per-item profile lists below decide (an item without a list still goes everywhere).
+    /// </summary>
+    public bool PerProfileChoice { get; set; } = false;
+    /// <summary>MCP server name -> profile numbers that get it. Missing = all profiles.</summary>
+    public Dictionary<string, List<int>> McpProfiles { get; set; } = new Dictionary<string, List<int>>();
+    /// <summary>Skill folder name -> profile numbers that may use it. Missing = all profiles.</summary>
+    public Dictionary<string, List<int>> SkillProfiles { get; set; } = new Dictionary<string, List<int>>();
+    /// <summary>Profile number -> color (#RRGGBB) shown on its card and tray tile.</summary>
+    public Dictionary<string, string> ProfileColors { get; set; } = new Dictionary<string, string>();
     /// <summary>UI language: "en" (default) or "tr".</summary>
     public string Language { get; set; } = "en";
     /// <summary>The language the installer was last run in (HKCU\Software\ClaudeProfiles\InstallLanguage) that was already applied.</summary>
@@ -70,6 +81,9 @@ public static class Settings
             if (s == null) s = new AppSettings();
             if (s.DisabledSkills == null) s.DisabledSkills = new List<string>();
             if (s.ProfileNames == null) s.ProfileNames = new Dictionary<string, string>();
+            if (s.McpProfiles == null) s.McpProfiles = new Dictionary<string, List<int>>();
+            if (s.SkillProfiles == null) s.SkillProfiles = new Dictionary<string, List<int>>();
+            if (s.ProfileColors == null) s.ProfileColors = new Dictionary<string, string>();
             if (s.Language != "tr") s.Language = "en";
             if (ApplyInstallLanguage(s, ReadInstallLanguage())) dirty = true;
             if (string.IsNullOrWhiteSpace(s.Root)) { s.Root = DefaultRoot(); dirty = true; }

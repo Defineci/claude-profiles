@@ -30,7 +30,7 @@ public class BridgeStatus
 /// Applies main Claude's settings to the profiles and connects the skill bridge (MCP) to the profiles.
 /// Session/account files are deliberately not copied.
 /// </summary>
-public static class SyncService
+public static partial class SyncService
 {
     // claude_desktop_config.json is NOT in this list: it is not overwritten, it is merged via MergeDesktopConfig.
     static readonly string[] SyncFiles = { "extensions-installations.json", "extensions-blocklist.json" };
@@ -82,6 +82,44 @@ public static class SyncService
     }
 
     /// <summary>
+    /// The pure part of MergeDesktopConfig (also used by the sync preview): copies main's settings and MCP servers
+    /// into d, keeps d's own servers. The optional lists receive what was added / updated.
+    /// </summary>
+    internal static void MergeRoots(JsonObject s, JsonObject d, List<string> addedServers, List<string> updatedServers, List<string> changedSettings)
+    {
+        foreach (var kv in s)
+        {
+            if (kv.Key == "mcpServers")
+            {
+                var sm = kv.Value as JsonObject;
+                if (sm == null) continue;
+                var dm = d["mcpServers"] as JsonObject;
+                if (dm == null) { dm = new JsonObject(); d["mcpServers"] = dm; }
+                foreach (var sv in sm)
+                {
+                    if (sv.Key == McpConfig.ServerName) continue;
+                    bool had = dm.ContainsKey(sv.Key);
+                    var old = had && dm[sv.Key] != null ? dm[sv.Key].ToJsonString() : null;
+                    var nw = sv.Value == null ? null : sv.Value.ToJsonString();
+                    if (had && old == nw) continue;
+                    dm[sv.Key] = sv.Value == null ? null : sv.Value.DeepClone();
+                    if (had) { if (updatedServers != null) updatedServers.Add(sv.Key); }
+                    else if (addedServers != null) addedServers.Add(sv.Key);
+                }
+            }
+            else
+            {
+                bool had = d.ContainsKey(kv.Key);
+                var old = had && d[kv.Key] != null ? d[kv.Key].ToJsonString() : null;
+                var nw = kv.Value == null ? null : kv.Value.ToJsonString();
+                if (had && old == nw) continue;
+                d[kv.Key] = kv.Value == null ? null : kv.Value.DeepClone();
+                if (changedSettings != null) changedSettings.Add(kv.Key);
+            }
+        }
+    }
+
+    /// <summary>
     /// claude_desktop_config.json: adds/updates the main file's settings and MCP servers in the profile,
     /// does NOT delete the profile's own MCP servers. Returns null on success, otherwise an error message.
     /// </summary>
@@ -97,22 +135,7 @@ public static class SyncService
             if (d == null) return Loc.T("could not read profile config: ", "profil config okunamadı: ") + err + Loc.T(" (file left untouched)", " (dosyaya dokunulmadı)");
             var before = d.ToJsonString();
 
-            foreach (var kv in s)
-            {
-                if (kv.Key == "mcpServers")
-                {
-                    var sm = kv.Value as JsonObject;
-                    if (sm == null) continue;
-                    var dm = d["mcpServers"] as JsonObject;
-                    if (dm == null) { dm = new JsonObject(); d["mcpServers"] = dm; }
-                    foreach (var sv in sm)
-                    {
-                        if (sv.Key == McpConfig.ServerName) continue;
-                        dm[sv.Key] = sv.Value == null ? null : sv.Value.DeepClone();
-                    }
-                }
-                else d[kv.Key] = kv.Value == null ? null : kv.Value.DeepClone();
-            }
+            MergeRoots(s, d, null, null, null);
 
             if (d.ToJsonString() == before) return null;
             McpConfig.WriteRoot(dst, d);
@@ -121,10 +144,22 @@ public static class SyncService
         catch (Exception e) { return e.Message; }
     }
 
+    /// <summary>"...\profil3" -> 3; 0 when the folder name does not look like a profile.</summary>
+    public static int ProfileNumberOf(string dir)
+    {
+        try
+        {
+            var m = Regex.Match(Path.GetFileName((dir ?? "").TrimEnd('\\', '/')), @"^profil(\d+)$", RegexOptions.IgnoreCase);
+            return m.Success ? int.Parse(m.Groups[1].Value) : 0;
+        }
+        catch { return 0; }
+    }
+
     /// <summary>Updates a single profile. If main is null, only the MCP list and the skill bridge are applied.</summary>
     public static void SyncProfile(string main, string dir, Action<string> log)
     {
         Directory.CreateDirectory(dir);
+        int profile = ProfileNumberOf(dir);
 
         if (main != null)
         {
@@ -172,12 +207,12 @@ public static class SyncService
         }
 
         // The app's own MCP list (MCP servers page): written to every profile
-        var lerr = McpLibrary.ApplyTo(McpConfig.ConfigOf(dir));
+        var lerr = McpLibrary.ApplyTo(McpConfig.ConfigOf(dir), profile);
         if (lerr != null && log != null) log(Loc.T("could not write MCP list (", "MCP listesi yazılamadı (") + Path.GetFileName(dir) + "): " + lerr);
 
         if (Settings.Current.BridgeEnabled)
         {
-            var err = McpConfig.EnsureBridge(McpConfig.ConfigOf(dir));
+            var err = McpConfig.EnsureBridge(McpConfig.ConfigOf(dir), profile);
             if (err != null && log != null) log(Loc.T("could not add skill bridge (", "skill köprüsü eklenemedi (") + Path.GetFileName(dir) + "): " + err);
         }
     }
@@ -255,7 +290,7 @@ public static class SyncService
         var errors = new List<string>();
         foreach (var n in ProfileManager.Numbers())
         {
-            var err = McpConfig.EnsureBridge(McpConfig.ConfigOf(ProfileManager.DirOf(n)));
+            var err = McpConfig.EnsureBridge(McpConfig.ConfigOf(ProfileManager.DirOf(n)), n);
             if (err != null) { errors.Add("profil" + n + ": " + err); if (log != null) log("profil" + n + ": " + err); }
         }
         if (Settings.Current.BridgeInMain)
@@ -293,7 +328,7 @@ public static class SyncService
         foreach (var n in ProfileManager.Numbers())
         {
             st.Total++;
-            var s = McpConfig.Status(McpConfig.ConfigOf(ProfileManager.DirOf(n)));
+            var s = McpConfig.Status(McpConfig.ConfigOf(ProfileManager.DirOf(n)), n);
             if (s == "ok") st.Connected++;
             else if (s == "stale") st.Stale++;
         }

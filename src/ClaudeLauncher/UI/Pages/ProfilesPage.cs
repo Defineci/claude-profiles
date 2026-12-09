@@ -3,6 +3,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using ClaudeLauncher.Core;
 
@@ -87,7 +88,7 @@ public class ProfilesPage : PageBase
             icon.Children.Add(img);
         }
         else icon.Children.Add(new Border { Width = 52, Height = 52, CornerRadius = new CornerRadius(12), Background = Theme.Accent });
-        var badge = Ui.Badge(p.N.ToString(), Theme.BadgeColor(p.N), 24, p.N >= 10 ? 10.5 : 12.5);
+        var badge = Ui.Badge(p.N.ToString(), Theme.ProfileHex(p.N), 24, p.N >= 10 ? 10.5 : 12.5);
         badge.HorizontalAlignment = HorizontalAlignment.Right;
         badge.VerticalAlignment = VerticalAlignment.Bottom;
         badge.Margin = new Thickness(0, 0, -8, -8);
@@ -121,6 +122,10 @@ public class ProfilesPage : PageBase
         var ren = Ui.IconBtn(Theme.GEdit, Loc.T("Rename", "Adını değiştir"), () => Rename(p));
         DockPanel.SetDock(ren, Dock.Right);
         btns.Children.Add(ren);
+        Button colorBtn = null;
+        colorBtn = Ui.IconBtn(Theme.GColor, Loc.T("Choose a color", "Renk seç"), () => PickColor(p, colorBtn));
+        DockPanel.SetDock(colorBtn, Dock.Right);
+        btns.Children.Add(colorBtn);
 
         var main = Ui.Btn(p.Running ? Loc.T("Bring to front", "Öne getir") : Loc.T("Open", "Aç"), () => App.Instance.StartProfile(p.N), p.Running ? null : Theme.GPlay, p.Running ? "BtnGhost" : "BtnPrimary");
         var rowBtns = Ui.Row(main);
@@ -137,7 +142,41 @@ public class ProfilesPage : PageBase
 
         var card = Ui.Card(g, 16);
         card.Margin = new Thickness(0, 0, 14, 14);
+        var picked = ProfileColors.Get(p.N);
+        if (picked != null) card.BorderBrush = Theme.Brush(picked);
         return card;
+    }
+
+    // ---------------- Color ----------------
+
+    void PickColor(ProfileInfo p, FrameworkElement anchor)
+    {
+        var current = ProfileColors.Get(p.N);
+        var cm = new ContextMenu { Style = Theme.Style("CtxMenu"), PlacementTarget = anchor, Placement = PlacementMode.Bottom };
+        cm.Items.Add(ColorItem(Loc.T("Default", "Varsayılan"), Theme.BadgeColor(p.N), current == null, () => SetColor(p, null)));
+        foreach (var sw in ProfileColors.Palette)
+        {
+            var hex = sw.Hex;
+            cm.Items.Add(ColorItem(sw.Name, hex, string.Equals(current, hex, StringComparison.OrdinalIgnoreCase), () => SetColor(p, hex)));
+        }
+        cm.IsOpen = true;
+    }
+
+    static MenuItem ColorItem(string name, string hex, bool selected, Action click)
+    {
+        var row = new StackPanel { Orientation = Orientation.Horizontal };
+        row.Children.Add(new TextBlock { Text = selected ? "✓" : "", Width = 18, VerticalAlignment = VerticalAlignment.Center });
+        row.Children.Add(new Border { Width = 14, Height = 14, CornerRadius = new CornerRadius(7), Background = Theme.Brush(hex), Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center });
+        row.Children.Add(new TextBlock { Text = name, MinWidth = 70, VerticalAlignment = VerticalAlignment.Center });
+        var item = new MenuItem { Header = row, Style = Theme.Style("CtxItemNormal") };
+        item.Click += (s, e) => click();
+        return item;
+    }
+
+    void SetColor(ProfileInfo p, string hex)
+    {
+        ProfileColors.Set(p.N, hex);
+        App.Instance.RefreshUi();
     }
 
     async void Stop(ProfileInfo p)

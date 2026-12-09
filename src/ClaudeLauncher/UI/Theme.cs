@@ -59,6 +59,9 @@ public static class Theme
 
     public static string BadgeColor(int n) { return BadgeColors[(Math.Max(1, n) - 1) % BadgeColors.Length]; }
 
+    /// <summary>The color the person picked for a profile, or the default one for its number.</summary>
+    public static string ProfileHex(int n) { return ClaudeLauncher.Core.ProfileColors.Get(n) ?? BadgeColor(n); }
+
     public static string DotHex(ClaudeLauncher.Core.Dot d)
     {
         switch (d)
@@ -94,6 +97,7 @@ public static class Theme
     public const string GPower = "";
     public const string GCopy = "";
     public const string GLink = "";
+    public const string GColor = "\uE790";
     public const string GSearch = "";
 
     public static void Install(Application app)

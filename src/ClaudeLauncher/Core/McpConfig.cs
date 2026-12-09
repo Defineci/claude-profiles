@@ -42,17 +42,28 @@ public static class McpConfig
         catch (Exception e) { error = Loc.T("could not read JSON: ", "JSON okunamadı: ") + e.Message; return null; }
     }
 
-    static bool IsOurs(JsonObject entry, string exe)
+    /// <summary>
+    /// Is this entry our bridge, pointing at this exe? profile &gt; 0: it must also carry "--profile N";
+    /// profile == 0: just "--mcp"; profile &lt; 0: any profile argument is accepted.
+    /// </summary>
+    static bool IsOurs(JsonObject entry, string exe, int profile)
     {
         if (entry == null) return false;
         var cmd = entry["command"] == null ? null : entry["command"].ToString();
+        if (!string.Equals(cmd, exe, StringComparison.OrdinalIgnoreCase)) return false;
         var args = entry["args"] as JsonArray;
-        bool argOk = args != null && args.Count == 1 && args[0] != null && args[0].ToString() == "--mcp";
-        return argOk && string.Equals(cmd, exe, StringComparison.OrdinalIgnoreCase);
+        if (args == null || args.Count < 1 || args[0] == null || args[0].ToString() != "--mcp") return false;
+        if (profile < 0) return true;
+        if (profile == 0) return args.Count == 1;
+        return args.Count == 3 && args[1] != null && args[1].ToString() == "--profile"
+            && args[2] != null && args[2].ToString() == profile.ToString();
     }
 
-    /// <summary>Adds the bridge (leaves it alone if it is already correct). Returns null on success, otherwise an error message.</summary>
-    public static string EnsureBridge(string configPath)
+    /// <summary>
+    /// Adds the bridge (leaves it alone if it is already correct). profile = the profile number the config belongs to
+    /// (the bridge needs it to know which skills it may offer); 0 = main Claude. Returns null on success, otherwise an error message.
+    /// </summary>
+    public static string EnsureBridge(string configPath, int profile = 0)
     {
         try
         {
@@ -64,11 +75,11 @@ public static class McpConfig
 
             var servers = root["mcpServers"] as JsonObject;
             if (servers == null) { servers = new JsonObject(); root["mcpServers"] = servers; }
-            if (IsOurs(servers[ServerName] as JsonObject, exe)) return null;
+            if (IsOurs(servers[ServerName] as JsonObject, exe, profile)) return null;
 
             var entry = new JsonObject();
             entry["command"] = exe;
-            entry["args"] = new JsonArray("--mcp");
+            entry["args"] = profile > 0 ? new JsonArray("--mcp", "--profile", profile.ToString()) : new JsonArray("--mcp");
             servers[ServerName] = entry;
 
             WriteRoot(configPath, root);
@@ -122,7 +133,7 @@ public static class McpConfig
     }
 
     /// <summary>"ok" connected, "stale" connected but the app path is outdated, "none" not connected, "missing" file does not exist, "error" unreadable.</summary>
-    public static string Status(string configPath)
+    public static string Status(string configPath, int profile = -1)
     {
         try
         {
@@ -132,7 +143,7 @@ public static class McpConfig
             if (root == null) return "error";
             var servers = root["mcpServers"] as JsonObject;
             if (servers == null || !servers.ContainsKey(ServerName)) return "none";
-            return IsOurs(servers[ServerName] as JsonObject, AppPaths.ExePath) ? "ok" : "stale";
+            return IsOurs(servers[ServerName] as JsonObject, AppPaths.ExePath, profile) ? "ok" : "stale";
         }
         catch { return "error"; }
     }

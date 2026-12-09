@@ -232,6 +232,7 @@ public class SkillsPage : PageBase
         g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
         var tog = Ui.Toggle(s.Enabled, v => { SkillLibrary.SetEnabled(s.Id, v); });
         tog.ToolTip = Loc.T("Claude does not see this skill while it is off", "Kapalıyken Claude bu skill'i görmez");
@@ -249,14 +250,25 @@ public class SkillsPage : PageBase
         Grid.SetColumn(mid, 1);
         g.Children.Add(mid);
 
+        var chip = ScopeChip.Create(
+            () => Scope.SkillSelection(s.Id),
+            sel => Scope.SetSkill(s.Id, sel, ProfileManager.Numbers()),
+            () => SetMessage(Loc.T("Selection saved. It applies the next time Claude uses the skill tool.", "Seçim kaydedildi. Claude skill aracını bir sonraki kullanışında geçerli olur."), false));
+        if (chip != null)
+        {
+            ((FrameworkElement)chip).Margin = new Thickness(12, 0, 0, 0);
+            Grid.SetColumn(chip, 2);
+            g.Children.Add(chip);
+        }
+
         var size = Ui.Muted(s.FileCount + Loc.T(" file(s) · ", " dosya · ") + SkillLibrary.FormatSize(s.Bytes), 12, false);
         size.Margin = new Thickness(14, 0, 10, 0);
         size.VerticalAlignment = VerticalAlignment.Center;
-        Grid.SetColumn(size, 2);
+        Grid.SetColumn(size, 3);
         g.Children.Add(size);
 
         var del = Ui.IconBtn(Theme.GDelete, Loc.T("Delete skill", "Skill'i sil"), () => DeleteSkill(s));
-        Grid.SetColumn(del, 3);
+        Grid.SetColumn(del, 4);
         g.Children.Add(del);
         return g;
     }

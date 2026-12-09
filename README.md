@@ -13,8 +13,10 @@ English is the default language. Turkish (Türkçe) can be selected in **Setting
 - **Profiles** – every account runs in its own Claude window and data folder. Left-click the tray icon for a quick panel, right-click for *Open* / *Exit*.
 - **Skill library** – add a skill (`.zip` or folder with a `SKILL.md`) once and every profile can use it, through a small built-in bridge (`claude-skills`).
 - **MCP servers** – paste an MCP server's JSON (or a one-line command) once and it is written to every profile's `claude_desktop_config.json`. You can also import servers that already exist in your main Claude, in the profiles, or in earlier backups.
-- **Sync** – copies settings and extensions from your main Claude to the other profiles. It *adds to* each profile's MCP servers and never deletes the ones a profile already has. A backup of the config is made before every change.
-- **Start with Windows** (optional), tray balloon on updates, and a **Diagnostics** page that produces a report you can attach to a bug report (paths and key names only, no account or chat data).
+- **Sync** – copies settings and extensions from your main Claude to the other profiles. It *adds to* each profile's MCP servers and never deletes the ones a profile already has. A backup of the config is made before every change. **Preview changes** shows what a sync would do without changing anything.
+- **Per-profile choice** (optional) – by default every MCP server and skill is available in every profile. Turn on *Settings → Choose MCP servers and skills per profile* and each item gets a *Profiles* chip, so you can limit it to some profiles. Your picks are remembered if you turn the setting off again.
+- **Profile colors** – pick a color for each profile (the palette button on its card) so the accounts are easy to tell apart in the app and in the tray panel.
+- **Start with Windows** (optional), tray balloon on updates, and a **Diagnostics** page that produces a report you can attach to a bug report (paths and key names only, no account or chat data). **Report a problem** copies that report (with your Windows user name replaced by a placeholder) and opens the GitHub bug page.
 - **Updates** – checks the GitHub Releases page of this project on start (can be turned off) and can install the new version for you.
 
 ## Install

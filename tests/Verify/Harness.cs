@@ -37,6 +37,9 @@ public static class Harness
         TestSync(tmp);
         TestProfiles(tmp);
         TestMcpLibrary(tmp);
+        TestScope(tmp);
+        TestSyncPlan(tmp);
+        TestReportAndColors();
         TestBridgeInProc();
         TestBridgeStdio(tmp);
         TestBridgeWatcher(tmp);
@@ -441,6 +444,168 @@ public static class Harness
 
         // temizlik: sonraki testler listeye bağlı kalmasın
         try { File.Delete(McpLibrary.FilePath); } catch { }
+    }
+
+    static string[] ServerNames(string cfg)
+    {
+        var o = J(cfg)["mcpServers"] as JsonObject;
+        return o == null ? new string[0] : o.Select(kv => kv.Key).OrderBy(x => x).ToArray();
+    }
+
+    static void TestScope(string tmp)
+    {
+        Console.WriteLine("[Profil başına seçim]");
+        var nums = ProfileManager.Numbers();           // 1,2,3,10
+        try { if (File.Exists(McpLibrary.FilePath)) File.Delete(McpLibrary.FilePath); } catch { }
+        Settings.Current.PerProfileChoice = false; Settings.Current.McpProfiles.Clear(); Settings.Current.SkillProfiles.Clear(); Settings.Save();
+        var items = new List<KeyValuePair<string, JsonObject>>();
+        items.Add(new KeyValuePair<string, JsonObject>("alpha", JsonNode.Parse("{\"command\":\"a\"}") as JsonObject));
+        items.Add(new KeyValuePair<string, JsonObject>("beta", JsonNode.Parse("{\"command\":\"b\"}") as JsonObject));
+        McpLibrary.Upsert(items);
+        var c1 = Path.Combine(tmp, "sc1.json"); var c2 = Path.Combine(tmp, "sc2.json");
+        File.WriteAllText(c2, "{ \"mcpServers\": { \"own\": { \"command\": \"o\" } } }");
+
+        Check("anahtar kapalıyken herkese gider", McpLibrary.ApplyTo(c1, 1) == null && McpLibrary.ApplyTo(c2, 2) == null
+            && string.Join(",", ServerNames(c1)) == "alpha,beta" && string.Join(",", ServerNames(c2)) == "alpha,beta,own");
+
+        Scope.SetMcp("alpha", new[] { 1 }, nums);
+        Check("seçim kaydedildi", string.Join(",", Scope.McpSelection("alpha")) == "1" && Scope.McpSelection("beta") == null);
+        Check("anahtar kapalıyken seçim yok sayılır", Scope.McpAllowed("alpha", 2));
+        Settings.Current.PerProfileChoice = true; Settings.Save();
+        Check("anahtar açıkken: izinli/yasak/ana", Scope.McpAllowed("alpha", 1) && !Scope.McpAllowed("alpha", 2) && Scope.McpAllowed("alpha", 0) && Scope.McpAllowed("beta", 2));
+        Check("kısıtlanan sunucu profilden çıkar, öz sunucu ve diğerleri kalır", McpLibrary.ApplyTo(c2, 2) == null && string.Join(",", ServerNames(c2)) == "beta,own", string.Join(",", ServerNames(c2)));
+        Check("izinli profilde kalır", McpLibrary.ApplyTo(c1, 1) == null && string.Join(",", ServerNames(c1)) == "alpha,beta");
+        Check("ana Claude (0) kısıtlanmaz", McpLibrary.ApplyTo(Path.Combine(tmp, "sc0.json"), 0) == null && string.Join(",", ServerNames(Path.Combine(tmp, "sc0.json"))) == "alpha,beta");
+
+        Scope.SetMcp("alpha", new[] { 1, 2, 3, 10 }, nums);
+        Check("tüm profiller seçilince kısıtlama kalkar (yeni profiller de alır)", Scope.McpSelection("alpha") == null);
+        Scope.SetMcp("alpha", new int[0], nums);
+        Check("hiçbiri seçilebilir", Scope.McpSelection("alpha").Count == 0 && !Scope.McpAllowed("alpha", 1));
+        Scope.SetMcp("alpha", null, nums);
+        Check("null = hepsi", Scope.McpSelection("alpha") == null);
+        Check("açıklama metinleri", Scope.Describe(null) == Loc.T("All profiles", "Tüm profiller")
+            && Scope.Describe(new List<int>()) == Loc.T("No profile", "Hiçbir profil")
+            && Scope.Describe(new List<int> { 3, 1 }) == Loc.T("Profiles ", "Profiller ") + "1, 3"
+            && Scope.Describe(new List<int> { 2 }) == Loc.T("Profile ", "Profil ") + "2");
+
+        Scope.SetMcp("beta", new[] { 2 }, nums);
+        McpLibrary.Remove("beta");
+        Check("listeden silinince seçim de silinir", Scope.McpSelection("beta") == null);
+
+        // --- skill'ler ---
+        var sdir = Path.Combine(SkillLibrary.Dir, "scope-skill");
+        Directory.CreateDirectory(sdir);
+        File.WriteAllText(Path.Combine(sdir, "SKILL.md"), "---\nname: scope-skill\ndescription: kapsam testi\n---\nx");
+        Check("anahtar açık, seçim yok → herkese", SkillLibrary.ListFor(1).Any(x => x.Id == "scope-skill") && SkillLibrary.ListFor(2).Any(x => x.Id == "scope-skill"));
+        Scope.SetSkill("scope-skill", new[] { 2 }, nums);
+        Check("skill yalnız seçili profilde", !SkillLibrary.ListFor(1).Any(x => x.Id == "scope-skill") && SkillLibrary.ListFor(2).Any(x => x.Id == "scope-skill") && SkillLibrary.ListFor(0).Any(x => x.Id == "scope-skill"));
+
+        // köprü, kendi profiline göre süzer (ayar dosyadan yeniden okunur)
+        McpBridge._profile = 1;
+        var r = Rpc("{\"jsonrpc\":\"2.0\",\"id\":21,\"method\":\"tools/call\",\"params\":{\"name\":\"list_skills\"}}");
+        Check("köprü (profil 1) kısıtlı skill'i göstermez", !r["result"]["content"][0]["text"].ToString().Contains("scope-skill") && r["result"]["content"][0]["text"].ToString().Contains("blender-pro-modeling"));
+        r = Rpc("{\"jsonrpc\":\"2.0\",\"id\":22,\"method\":\"tools/call\",\"params\":{\"name\":\"read_skill\",\"arguments\":{\"name\":\"scope-skill\"}}}");
+        Check("köprü (profil 1) kısıtlı skill'i okutmaz", r["result"]["isError"] != null);
+        McpBridge._profile = 2;
+        r = Rpc("{\"jsonrpc\":\"2.0\",\"id\":23,\"method\":\"tools/call\",\"params\":{\"name\":\"read_skill\",\"arguments\":{\"name\":\"scope-skill\"}}}");
+        Check("köprü (profil 2) izinli skill'i okutur", r["result"]["isError"] == null && r["result"]["content"][0]["text"].ToString().Contains("kapsam testi"));
+        Settings.Current.PerProfileChoice = false; Settings.Save();
+        McpBridge._profile = 1;
+        r = Rpc("{\"jsonrpc\":\"2.0\",\"id\":24,\"method\":\"tools/call\",\"params\":{\"name\":\"read_skill\",\"arguments\":{\"name\":\"scope-skill\"}}}");
+        Check("anahtar kapanınca köprü yine herkese verir", r["result"]["isError"] == null);
+        McpBridge._profile = 0;
+        SkillLibrary.Remove("scope-skill");
+        Check("skill silinince seçimi de silinir", Scope.SkillSelection("scope-skill") == null);
+
+        // --- köprü kaydı profil numarası taşır ---
+        var bp = Path.Combine(tmp, "bridge-prof.json");
+        Check("profil köprüsü --profile N ile yazılır", McpConfig.EnsureBridge(bp, 2) == null && string.Join(" ", J(bp)["mcpServers"]["claude-skills"]["args"].AsArray().Select(a => a.ToString())) == "--mcp --profile 2");
+        Check("durum: doğru profil ok, başka profil stale, farksız ok", McpConfig.Status(bp, 2) == "ok" && McpConfig.Status(bp, 3) == "stale" && McpConfig.Status(bp) == "ok");
+        var before = File.GetLastWriteTimeUtc(bp);
+        Check("aynı profil için tekrar yazılmaz", McpConfig.EnsureBridge(bp, 2) == null && File.GetLastWriteTimeUtc(bp) == before);
+        Check("eski (1.3) kayıt güncellenir", McpConfig.EnsureBridge(bp, 0) == null && McpConfig.Status(bp, 0) == "ok" && McpConfig.Status(bp, 2) == "stale"
+            && McpConfig.EnsureBridge(bp, 2) == null && McpConfig.Status(bp, 2) == "ok");
+        Check("klasör adından profil numarası", SyncService.ProfileNumberOf(Path.Combine(tmp, "profil12")) == 12 && SyncService.ProfileNumberOf(Path.Combine(tmp, "profil-x")) == 0 && SyncService.ProfileNumberOf(Path.Combine(tmp, "main")) == 0);
+        var pp = Path.Combine(ProfileManager.DirOf(10), "claude_desktop_config.json");
+        SyncService.SyncProfile(null, ProfileManager.DirOf(10), null);
+        Check("SyncProfile köprüye profil numarasını yazar", McpConfig.Status(pp, 10) == "ok" && J(pp)["mcpServers"]["claude-skills"]["args"].AsArray().Count == 3);
+        SyncService.ApplyBridgeToAll(null);
+        Check("toplu bağlama profil numaralı", SyncService.GetBridgeStatus().Connected == 4);
+    }
+
+    static void TestSyncPlan(string tmp)
+    {
+        Console.WriteLine("[Senkron önizlemesi]");
+        Settings.Current.PerProfileChoice = false; Settings.Current.BridgeEnabled = true; Settings.Save();
+        try { if (File.Exists(McpLibrary.FilePath)) File.Delete(McpLibrary.FilePath); } catch { }
+        var main = Path.Combine(tmp, "plan-main");
+        Directory.CreateDirectory(main);
+        File.WriteAllText(Path.Combine(main, "claude_desktop_config.json"), "{ \"mcpServers\": { \"ana-sunucu\": { \"command\": \"y\" } }, \"tema\": \"koyu\" }");
+        File.WriteAllText(Path.Combine(main, "extensions-installations.json"), "{\"a\":1}");
+        File.WriteAllText(Path.Combine(main, "config.json"), "{ \"theme\": \"dark\", \"userId\": \"gizli\" }");
+        var items = new List<KeyValuePair<string, JsonObject>>();
+        items.Add(new KeyValuePair<string, JsonObject>("benim-listem", JsonNode.Parse("{\"command\":\"l\"}") as JsonObject));
+        McpLibrary.Upsert(items);
+
+        var p1 = ProfileManager.DirOf(1); var p2 = ProfileManager.DirOf(2);
+        McpConfig.RemoveBridge(McpConfig.ConfigOf(p2));     // so the preview has a bridge to announce
+        string Snap(string d) { return string.Join("|", Directory.GetFiles(d, "*", SearchOption.AllDirectories).OrderBy(x => x).Select(f => f + ":" + new FileInfo(f).Length + ":" + File.GetLastWriteTimeUtc(f).Ticks)); }
+        var s1 = Snap(p1); var s2 = Snap(p2);
+        var plan = SyncService.Plan(main, new[] { 1, 2 }, new HashSet<int> { 2 });
+        var text = string.Join("\n", plan);
+        if (Environment.GetEnvironmentVariable("PRINTPLAN") == "1") Console.WriteLine(text);
+        Check("önizleme kaynağı ve profilleri listeler", text.Contains(main) && text.Contains(Loc.T("Profile ", "Profil ") + "1") && text.Contains(Loc.T("Profile ", "Profil ") + "2"), text);
+        Check("önizleme eklenecek sunucuları söyler", text.Contains("ana-sunucu") && text.Contains("benim-listem") && text.Contains("tema"), text);
+        Check("önizleme açık profili belirtir", text.Contains(Loc.T("Open profiles that would be closed: ", "Kapatılacak açık profiller: ")));
+        Check("önizleme genel ayar sayısını verir (hassas anahtar sayılmaz)", text.Contains(Loc.T("1 setting(s) change", "1 ayar değişir")) || text.Contains("2 " + Loc.T("setting(s) change", "ayar değişir")), text);
+        Check("önizleme köprüyü bildirir", text.Contains(Loc.T("Skill bridge: ", "Skill köprüsü: ")));
+        Check("önizleme hiçbir şeyi değiştirmedi", Snap(p1) == s1 && Snap(p2) == s2);
+
+        SyncService.SyncProfile(main, p1, null);
+        var after = string.Join("\n", SyncService.Plan(main, new[] { 1 }, new HashSet<int>()));
+        Check("senkrondan sonra: değişiklik yok", after.Contains(Loc.T("No changes.", "Değişiklik yok.")) && after.Contains(Loc.T("Nothing would change.", "Hiçbir şey değişmez.")), after);
+
+        // kısıtlama önizlemede "kaldırılacak" olarak görünür
+        Settings.Current.PerProfileChoice = true; Settings.Save();
+        Scope.SetMcp("benim-listem", new[] { 2 }, ProfileManager.Numbers());
+        var rest = string.Join("\n", SyncService.Plan(main, new[] { 1 }, new HashSet<int>()));
+        Check("kısıtlı sunucu profilden kaldırılacak olarak listelenir", rest.Contains(Loc.T("Removed from this profile (not meant for it): ", "Bu profilden kaldırılacak (ona ait değil): ") + "benim-listem"), rest);
+        Settings.Current.PerProfileChoice = false; Scope.SetMcp("benim-listem", null, null); Settings.Save();
+        McpLibrary.Remove("benim-listem");
+        var none = string.Join("\n", SyncService.Plan(null, new int[0], new HashSet<int>()));
+        Check("profil/ana yokken de çalışır", none.Contains(Loc.T("There are no profiles yet.", "Henüz profil yok.")));
+        var mainJson = J(Path.Combine(main, "claude_desktop_config.json"));
+        Check("ana config'e dokunulmadı", mainJson["mcpServers"]["ana-sunucu"] != null);
+        SyncService.ApplyBridgeToAll(null);
+    }
+
+    static void TestReportAndColors()
+    {
+        Console.WriteLine("[Hata bildirimi ve renkler]");
+        var rep = "Data folder: C:\\Users\\Ahmet\\AppData\\Local\\ClaudeLauncher\nalso c:/users/ahmet/x\nuser Ahmet, Ahmetli kalmalı, ab";
+        var an = IssueReport.Anonymize(rep, "C:\\Users\\Ahmet", "Ahmet");
+        Check("kullanıcı klasörü gizlenir", an.Contains("%USERPROFILE%\\AppData") && !an.Contains("C:\\Users\\Ahmet"), an);
+        Check("ters/düz eğik çizgi biçimi de gizlenir", an.Contains("%USERPROFILE%/x"), an);
+        Check("kullanıcı adı gizlenir, başka sözcükler kalır", an.Contains("user <user>,") && an.Contains("Ahmetli"), an);
+        Check("kısa ad (2 harf) sözcük içinde bozulmaz", IssueReport.Anonymize("fabric ab", "", "ab") == "fabric ab");
+        Check("boş metin", IssueReport.Anonymize(null, "x", "y") == "" && IssueReport.Anonymize("", "x", "y") == "");
+        var url = IssueReport.NewIssueUrl();
+        Check("sorun adresi", url.StartsWith("https://github.com/" + UpdateService.Repo + "/issues/new?title=") && Uri.IsWellFormedUriString(url, UriKind.Absolute));
+        var body = Uri.UnescapeDataString(url.Substring(url.IndexOf("&body=") + 6));
+        Check("şablon sürümü ve rapor yerini içerir", body.Contains("App version: " + AppPaths.Version) && body.Contains("Diagnostics report"));
+        Check("adres uzunluğu makul", url.Length < 3000, url.Length.ToString());
+
+        Check("palet 8 benzersiz geçerli renk", ProfileColors.Palette.Length == 8 && ProfileColors.Palette.Select(x => x.Hex).Distinct().Count() == 8
+            && ProfileColors.Palette.All(x => System.Text.RegularExpressions.Regex.IsMatch(x.Hex, "^#[0-9A-F]{6}$") && x.Name.Length > 0));
+        Check("renk yok", ProfileColors.Get(3) == null);
+        ProfileColors.Set(3, "#e5484d");
+        Check("renk büyük harfe çevrilip saklanır", ProfileColors.Get(3) == "#E5484D");
+        Settings.Reload();
+        Check("renk yeniden yüklemede korunur", ProfileColors.Get(3) == "#E5484D");
+        ProfileColors.Set(3, "kırmızı");
+        Check("geçersiz renk kaldırır", ProfileColors.Get(3) == null);
+        ProfileColors.Set(4, "#112233"); ProfileColors.Set(4, null);
+        Check("null rengi siler", ProfileColors.Get(4) == null);
     }
 
     static void TestBridgeInProc()

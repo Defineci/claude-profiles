@@ -20,9 +20,20 @@ public static class McpBridge
     static readonly object OutLock = new object();
     static Stream _out;
 
-    public static int Run()
+    // The profile this bridge instance serves (0 = main Claude / unknown): decides which skills it offers.
+    internal static int _profile;
+
+    /// <summary>The skills this bridge may offer. Settings are re-read so changes made in the app apply without a restart.</summary>
+    static List<SkillInfo> Visible()
     {
-        Log.Write("[mcp] bridge started");
+        try { Settings.Reload(); } catch { }
+        return SkillLibrary.ListFor(_profile);
+    }
+
+    public static int Run(int profile = 0)
+    {
+        _profile = profile;
+        Log.Write("[mcp] bridge started (profile " + profile + ")");
         try { Settings.Reload(); SkillLibrary.ImportPendingZips(); } catch { }
 
         var input = new StreamReader(Console.OpenStandardInput(), new UTF8Encoding(false));
@@ -170,7 +181,7 @@ public static class McpBridge
     public static string BuildInstructions()
     {
         List<SkillInfo> skills;
-        try { skills = SkillLibrary.List().Where(s => s.Enabled).ToList(); }
+        try { skills = Visible(); }
         catch { skills = new List<SkillInfo>(); }
 
         var sb = new StringBuilder();
@@ -221,7 +232,7 @@ public static class McpBridge
         string catalog = "";
         try
         {
-            var skills = SkillLibrary.List().Where(s => s.Enabled).ToList();
+            var skills = Visible();
             if (skills.Count > 0)
                 catalog = " Available skills: " + string.Join("; ", skills.Select(s => s.Id + " (" + Short(s.Description, 160) + ")"));
         }
@@ -280,19 +291,27 @@ public static class McpBridge
 
     static string ListSkills()
     {
-        var skills = SkillLibrary.List().Where(s => s.Enabled).ToList();
+        var skills = Visible();
         if (skills.Count == 0) return "The skill library is empty.";
         var sb = new StringBuilder();
         foreach (var s in skills) sb.AppendLine("- " + s.Id + ": " + Short(s.Description, 600));
         return sb.ToString();
     }
 
+    static SkillInfo FindIn(List<SkillInfo> list, string nameOrId)
+    {
+        if (string.IsNullOrWhiteSpace(nameOrId)) return null;
+        return list.FirstOrDefault(x => string.Equals(x.Id, nameOrId, StringComparison.OrdinalIgnoreCase))
+            ?? list.FirstOrDefault(x => string.Equals(x.Name, nameOrId, StringComparison.OrdinalIgnoreCase));
+    }
+
     static SkillInfo FindEnabled(string name)
     {
-        var s = SkillLibrary.Find(name);
-        if (s == null || !s.Enabled)
+        var visible = Visible();
+        var s = FindIn(visible, name);
+        if (s == null)
         {
-            var names = string.Join(", ", SkillLibrary.List().Where(x => x.Enabled).Select(x => x.Id));
+            var names = string.Join(", ", visible.Select(x => x.Id));
             throw new InvalidOperationException("Skill not found: " + name + ". Available: " + (names.Length == 0 ? "(none)" : names));
         }
         return s;

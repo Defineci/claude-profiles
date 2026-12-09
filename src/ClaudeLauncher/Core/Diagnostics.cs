@@ -82,7 +82,7 @@ public static class Diagnostics
             L("Connected in profiles: " + st.Connected + "/" + st.Total + "   (outdated path: " + st.Stale + ")");
             L("Main Claude: " + st.Main);
             foreach (var n in ProfileManager.Numbers())
-                L("  profil" + n + ": " + McpConfig.Status(McpConfig.ConfigOf(ProfileManager.DirOf(n))) + "   keys: " + McpKeys(McpConfig.ConfigOf(ProfileManager.DirOf(n))));
+                L("  profil" + n + ": " + McpConfig.Status(McpConfig.ConfigOf(ProfileManager.DirOf(n)), n) + "   keys: " + McpKeys(McpConfig.ConfigOf(ProfileManager.DirOf(n))));
             var main = ClaudeLocator.FindMainDataDir();
             if (main != null) L("  main: keys: " + McpKeys(McpConfig.ConfigOf(main)));
         }

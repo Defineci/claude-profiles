@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -51,6 +52,13 @@ public class SettingsPage : PageBase
             startCol.Children.Add(row);
         }
         Add(Ui.Card(startCol));
+
+        // ---- Per-profile choice ----
+        var perProfile = Ui.SettingRow(Loc.T("Choose MCP servers and skills per profile", "MCP sunucularını ve skill'leri profil profil seç"),
+            Loc.T("Off: every MCP server and skill is available in all profiles. On: each one on the MCP servers and Skill library pages gets a \"Profiles\" chip so you can pick where it is used. Your picks are remembered when you turn this off.",
+                  "Kapalı: tüm MCP sunucuları ve skill'ler bütün profillerde kullanılır. Açık: MCP sunucuları ve Skill kütüphanesi sayfalarındaki her öğede bir \"Profiller\" etiketi çıkar; nerede kullanılacağını seçersin. Kapatırsan seçimlerin hatırlanır."),
+            Ui.Toggle(Settings.Current.PerProfileChoice, SetPerProfile));
+        Add(Ui.Card(perProfile));
 
         // ---- Updates ----
         Add(UpdateUi.SettingsCard());
@@ -105,6 +113,25 @@ public class SettingsPage : PageBase
             cm.IsOpen = true;
         };
         return btn;
+    }
+
+    async void SetPerProfile(bool on)
+    {
+        Settings.Current.PerProfileChoice = on;
+        Settings.Save();
+        var errors = await Task.Run(() =>
+        {
+            var e = McpLibrary.ApplyToAll();
+            if (Settings.Current.BridgeEnabled) e.AddRange(SyncService.ApplyBridgeToAll(null));
+            return e;
+        });
+        var msg = on
+            ? Loc.T("Done. Open the MCP servers or Skill library page: every item now has a \"Profiles\" chip. By default everything stays on for all profiles until you change it.\n\nClose Claude windows and reopen them to apply.",
+                    "Tamam. MCP sunucuları ya da Skill kütüphanesi sayfasını aç: her öğede artık bir \"Profiller\" etiketi var. Sen değiştirene kadar her şey tüm profillerde açık kalır.\n\nUygulamak için Claude pencerelerini kapatıp yeniden aç.")
+            : Loc.T("Done. Every MCP server and skill is available in all profiles again. Your earlier picks are remembered if you turn this back on.\n\nClose Claude windows and reopen them to apply.",
+                    "Tamam. Tüm MCP sunucuları ve skill'ler yine bütün profillerde kullanılabilir. Tekrar açarsan önceki seçimlerin hatırlanır.\n\nUygulamak için Claude pencerelerini kapatıp yeniden aç.");
+        if (errors.Count > 0) msg += "\n\n" + Loc.T("Could not update some profiles: ", "Bazı profiller güncellenemedi: ") + string.Join("; ", errors);
+        Dialogs.Info(Window.GetWindow(this), Loc.T("Per-profile choice", "Profil bazlı seçim"), msg);
     }
 
     void SetLanguage(string code)

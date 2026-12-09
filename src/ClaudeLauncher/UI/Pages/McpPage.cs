@@ -206,6 +206,7 @@ public class McpPage : PageBase
         g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
         var summary = McpLibrary.Summary(entry);
         var mid = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
@@ -218,13 +219,24 @@ public class McpPage : PageBase
         Grid.SetColumn(mid, 0);
         g.Children.Add(mid);
 
+        var chip = ScopeChip.Create(
+            () => Scope.McpSelection(name),
+            sel => Scope.SetMcp(name, sel, ProfileManager.Numbers()),
+            () => Apply(Loc.T("Selection saved", "Seçim kaydedildi")));
+        if (chip != null)
+        {
+            ((FrameworkElement)chip).Margin = new Thickness(8, 0, 10, 0);
+            Grid.SetColumn(chip, 1);
+            g.Children.Add(chip);
+        }
+
         var edit = Ui.IconBtn(Theme.GEdit, Loc.T("Edit (moves the entry into the box above)", "Düzenle (ayarı yukarıdaki kutuya getirir)"), () => EditServer(name, entry));
         edit.Margin = new Thickness(0, 0, 4, 0);
-        Grid.SetColumn(edit, 1);
+        Grid.SetColumn(edit, 2);
         g.Children.Add(edit);
 
         var del = Ui.IconBtn(Theme.GDelete, Loc.T("Delete server", "Sunucuyu sil"), () => DeleteServer(name));
-        Grid.SetColumn(del, 2);
+        Grid.SetColumn(del, 3);
         g.Children.Add(del);
         return g;
     }
