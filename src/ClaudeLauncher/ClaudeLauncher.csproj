@@ -24,8 +24,16 @@
     <Product>Claude Profiles</Product>
     <Company>Claude Profiles</Company>
     <Description>Run several Claude Desktop accounts side by side</Description>
-    <Version>1.4.0</Version>
+    <Version>1.4.1</Version>
   </PropertyGroup>
+
+  <!-- Where "Report a problem" sends reports. The release workflow passes -p:ReportEndpoint=<secret>; empty = the app falls back to GitHub's issue page. -->
+  <PropertyGroup>
+    <ReportEndpoint Condition="'$(ReportEndpoint)' == ''"></ReportEndpoint>
+  </PropertyGroup>
+  <ItemGroup>
+    <AssemblyMetadata Include="ReportEndpoint" Value="$(ReportEndpoint)" />
+  </ItemGroup>
 
   <ItemGroup>
     <EmbeddedResource Include="Assets\app.ico" LogicalName="app.ico" />

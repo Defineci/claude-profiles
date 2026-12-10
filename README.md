@@ -16,7 +16,7 @@ English is the default language. Turkish (Türkçe) can be selected in **Setting
 - **Sync** – copies settings and extensions from your main Claude to the other profiles. It *adds to* each profile's MCP servers and never deletes the ones a profile already has. A backup of the config is made before every change. **Preview changes** shows what a sync would do without changing anything.
 - **Per-profile choice** (optional) – by default every MCP server and skill is available in every profile. Turn on *Settings → Choose MCP servers and skills per profile* and each item gets a *Profiles* chip, so you can limit it to some profiles. Your picks are remembered if you turn the setting off again.
 - **Profile colors** – pick a color for each profile (the palette button on its card) so the accounts are easy to tell apart in the app and in the tray panel.
-- **Start with Windows** (optional), tray balloon on updates, and a **Diagnostics** page that produces a report you can attach to a bug report (paths and key names only, no account or chat data). **Report a problem** copies that report (with your Windows user name replaced by a placeholder) and opens the GitHub bug page.
+- **Start with Windows** (optional), tray balloon on updates, and a **Diagnostics** page that produces a report you can attach to a bug report (paths and key names only, no account or chat data). **Report a problem** opens a small form: you describe what went wrong and the app sends it to the developer together with the diagnostics report (your Windows user name is replaced by a placeholder). If sending is not set up in your copy, it copies the report and opens the GitHub bug page instead.
 - **Updates** – checks the GitHub Releases page of this project on start (can be turned off) and can install the new version for you.
 
 ## Install
@@ -39,7 +39,7 @@ Requirements: Windows 10/11 (x64) and the Claude desktop app. The .NET runtime i
 
 ## Privacy
 
-No telemetry, no account, no background service. The only network request the app makes is the optional update check to `api.github.com` (and the download from `github.com` when you choose to update). It sends nothing about you or your accounts. Uninstalling removes the skill bridge entry from your profiles; your profiles, accounts and skills are not deleted.
+No telemetry, no account, no background service. The network requests the app makes are the optional update check to `api.github.com` (and the download from `github.com` when you choose to update), and a problem report **only when you press Send** in the *Report a problem* form (what you typed, your optional contact, and the diagnostics report if you leave it ticked). Nothing else about you or your accounts is sent. Uninstalling removes the skill bridge entry from your profiles; your profiles, accounts and skills are not deleted.
 
 ## Build from source
 
@@ -60,6 +60,10 @@ TESTLANG=en dotnet tests/Verify/bin/Release/net8.0/Verify.dll   # TESTLANG=tr ru
 ## Releasing (maintainers)
 
 Raise `<Version>` in `src/ClaudeLauncher/ClaudeLauncher.csproj` and push to `main`. When no release `v<Version>` exists yet, the GitHub Actions workflow builds the app and installer on Windows, creates the tag and release, and attaches `ClaudeProfiles-Setup.exe`, `ClaudeProfiles-Portable.exe` and `SHA256SUMS.txt` to the release. The in-app updater looks for `ClaudeProfiles-Setup.exe` on the latest release. The version number comes from the `.csproj`.
+
+### Where problem reports go
+
+The release workflow reads an optional repository secret `REPORT_WEBHOOK` (a Discord webhook URL, or any HTTPS endpoint that accepts a JSON `POST` with `message`, `contact` and `report` fields) and builds it into the exe. Without the secret, builds simply fall back to opening GitHub's *new issue* page. Forks do not need to set anything.
 
 ## Adding a language
 

@@ -4,7 +4,10 @@ using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
+using System.Net;
+using System.Net.Sockets;
 using System.Text;
+using System.Threading;
 using System.Text.Json.Nodes;
 using ClaudeLauncher.Core;
 
@@ -40,6 +43,7 @@ public static class Harness
         TestScope(tmp);
         TestSyncPlan(tmp);
         TestReportAndColors();
+        TestReportSender();
         TestBridgeInProc();
         TestBridgeStdio(tmp);
         TestBridgeWatcher(tmp);
@@ -606,6 +610,121 @@ public static class Harness
         Check("geçersiz renk kaldırır", ProfileColors.Get(3) == null);
         ProfileColors.Set(4, "#112233"); ProfileColors.Set(4, null);
         Check("null rengi siler", ProfileColors.Get(4) == null);
+    }
+
+    /// <summary>A tiny local web server that records what it receives and answers with a fixed status.</summary>
+    class Fake
+    {
+        public HttpListener L = new HttpListener();
+        public string Url;
+        public List<string> Bodies = new List<string>();
+        public List<string> Types = new List<string>();
+        public int Status = 200;
+        Thread _t;
+        public Fake()
+        {
+            var tcp = new TcpListener(IPAddress.Loopback, 0); tcp.Start();
+            int port = ((IPEndPoint)tcp.LocalEndpoint).Port; tcp.Stop();
+            Url = "http://127.0.0.1:" + port + "/hook";
+            L.Prefixes.Add("http://127.0.0.1:" + port + "/");
+            L.Start();
+            _t = new Thread(() =>
+            {
+                try
+                {
+                    while (true)
+                    {
+                        var ctx = L.GetContext();
+                        string body;
+                        using (var r = new StreamReader(ctx.Request.InputStream, Encoding.UTF8)) body = r.ReadToEnd();
+                        lock (Bodies) { Bodies.Add(body); Types.Add(ctx.Request.ContentType ?? ""); }
+                        ctx.Response.StatusCode = Status;
+                        ctx.Response.Close();
+                    }
+                }
+                catch { }
+            }) { IsBackground = true };
+            _t.Start();
+        }
+        public void Stop() { try { L.Stop(); } catch { } }
+    }
+
+    static void TestReportSender()
+    {
+        Console.WriteLine("[Otomatik sorun gönderimi]");
+        Check("https adresi geçerli", ReportSender.IsValidEndpoint("https://example.com/x"));
+        Check("düz http yalnızca localhost için geçerli", !ReportSender.IsValidEndpoint("http://example.com/x") && ReportSender.IsValidEndpoint("http://127.0.0.1:5000/x"));
+        Check("boş / saçma adres geçersiz", !ReportSender.IsValidEndpoint("") && !ReportSender.IsValidEndpoint(null) && !ReportSender.IsValidEndpoint("not a url") && !ReportSender.IsValidEndpoint("ftp://x.com/a"));
+        Check("Discord webhook tanınır", ReportSender.IsDiscord("https://discord.com/api/webhooks/123/abc") && ReportSender.IsDiscord("https://canary.discord.com/api/webhooks/1/a") && ReportSender.IsDiscord("https://discordapp.com/api/webhooks/1/a"));
+        Check("sahte Discord adresi tanınmaz", !ReportSender.IsDiscord("https://discord.com.evil.com/api/webhooks/1/a") && !ReportSender.IsDiscord("https://evil.com/api/webhooks/1/a") && !ReportSender.IsDiscord("https://discord.com/other"));
+        Check("bu derlemede adres yok → yapılandırılmamış", !ReportSender.Configured && ReportSender.Endpoint == "");
+
+        var big = new string('x', 5000);
+        var content = ReportSender.BuildContent(big, "ben@ornek.com", true);
+        Check("Discord metni 2000 karakteri aşmaz", content.Length <= 2000, content.Length.ToString());
+        Check("Discord metni iletişimi ve eki belirtir", content.Contains("ben@ornek.com") && content.Contains("attached") && content.Contains("v" + AppPaths.Version));
+        Check("iletişim yoksa satır yok", !ReportSender.BuildContent("a b c", "", false).Contains("Contact") && ReportSender.BuildContent("a b c", "", false).Contains("not included"));
+        var js = JsonNode.Parse(ReportSender.BuildJson("merhaba dünya", "x", "RAPOR"));
+        Check("JSON alanları", js["message"].ToString() == "merhaba dünya" && js["contact"].ToString() == "x" && js["report"].ToString() == "RAPOR" && js["version"].ToString() == AppPaths.Version);
+
+        var f = new Fake();
+        try
+        {
+            ReportSender.ResetCooldown();
+            // The machine running the tests may have no user profile folder; use whatever it has so the check is meaningful.
+            var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            var who = Environment.UserName ?? "";
+            bool homeOk = !string.IsNullOrWhiteSpace(home) && home.Length > 3;
+            bool whoOk = who.Trim().Length >= 3;
+            var err = ReportSender.SendAsync(f.Url, "Hata: " + (homeOk ? home : "") + "/x dosyası açılmıyor (" + who + ")", "ben@ornek.com", "RAPOR SATIRI\n" + (homeOk ? home : "") + "/y " + who).GetAwaiter().GetResult();
+            Check("genel JSON gönderimi başarılı", err == null, err);
+            string body; lock (f.Bodies) body = f.Bodies.Count > 0 ? f.Bodies[0] : "";
+            var jr = body.Length > 0 ? JsonNode.Parse(body) : null;
+            Check("sunucu JSON aldı", jr != null && jr["message"].ToString().Contains("dosyası açılmıyor") && jr["contact"].ToString() == "ben@ornek.com", body);
+            Check("mesajdaki kullanıcı klasörü/adı gizlendi", jr != null && (!homeOk || (!jr["message"].ToString().Contains(home) && jr["message"].ToString().Contains("%USERPROFILE%/x"))) && (!whoOk || !jr["message"].ToString().Contains("(" + who + ")")), body);
+            Check("rapordaki kullanıcı klasörü/adı gizlendi", jr != null && jr["report"].ToString().Contains("RAPOR SATIRI") && (!homeOk || !jr["report"].ToString().Contains(home)) && (!whoOk || !jr["report"].ToString().Contains("/y " + who)), body);
+
+            var again = ReportSender.SendAsync(f.Url, "ikinci", "", null).GetAwaiter().GetResult();
+            Check("art arda gönderim beklemeye alınır", again != null && ReportSender.WaitSeconds() > 0 && f.Bodies.Count == 1, again);
+            ReportSender.ResetCooldown();
+
+            var empty = ReportSender.SendAsync(f.Url, "  ", "", null).GetAwaiter().GetResult();
+            Check("boş mesaj sunucuya gitmez", empty != null && f.Bodies.Count == 1, empty);
+            var nourl = ReportSender.SendAsync("", "merhaba merhaba", "", null).GetAwaiter().GetResult();
+            Check("adres yoksa anlaşılır hata", nourl != null);
+
+            // Discord biçimi (çok parçalı)
+            err = ReportSender.SendCore(f.Url, "Discord denemesi @everyone", "iletişim", "TANI RAPORU", true).GetAwaiter().GetResult();
+            Check("Discord biçimli gönderim başarılı", err == null, err);
+            string mp; string ct; lock (f.Bodies) { mp = f.Bodies[f.Bodies.Count - 1]; ct = f.Types[f.Types.Count - 1]; }
+            Check("çok parçalı içerik", ct.StartsWith("multipart/form-data"), ct);
+            Check("payload_json + dosya eki", mp.Contains("name=payload_json") && mp.Contains("diagnostics.txt") && mp.Contains("TANI RAPORU"), mp.Substring(0, Math.Min(300, mp.Length)));
+            Check("kimse etiketlenmez", mp.Contains("\"allowed_mentions\":{\"parse\":[]}"), mp);
+            ReportSender.ResetCooldown();
+
+            // rapor eklenmeden
+            err = ReportSender.SendCore(f.Url, "ek yok burada", "", null, true).GetAwaiter().GetResult();
+            lock (f.Bodies) mp = f.Bodies[f.Bodies.Count - 1];
+            Check("rapor eklenmezse dosya parçası yok", err == null && !mp.Contains("diagnostics.txt") && mp.Contains("not included"), mp);
+            ReportSender.ResetCooldown();
+
+            f.Status = 500;
+            err = ReportSender.SendAsync(f.Url, "sunucu hatası denemesi", "", null).GetAwaiter().GetResult();
+            Check("sunucu hatası → mesaj", err != null && err.Contains("500"), err);
+            Check("başarısız gönderim beklemeye almaz", ReportSender.WaitSeconds() == 0);
+            f.Status = 429;
+            err = ReportSender.SendAsync(f.Url, "çok istek denemesi", "", null).GetAwaiter().GetResult();
+            Check("429 → yoğun mesajı", err != null && (err.Contains("busy") || err.Contains("yoğun")), err);
+        }
+        finally { f.Stop(); }
+        var dead = ReportSender.SendAsync(f.Url, "kapalı sunucu denemesi", "", null).GetAwaiter().GetResult();
+        Check("sunucuya ulaşılamazsa hata (çökmez)", dead != null, dead);
+        ReportSender.ResetCooldown();
+
+        var msgUrl = IssueReport.NewIssueUrl("Ekran donuyor, " + new string('a', 2000));
+        var msgBody = Uri.UnescapeDataString(msgUrl.Substring(msgUrl.IndexOf("&body=") + 6));
+        Check("yazılan sorun GitHub şablonuna girer", msgBody.Contains("Ekran donuyor") && msgBody.Contains("Diagnostics report"));
+        Check("uzun mesaj kısaltılır, adres makul", msgUrl.Length < 4000 && msgBody.Contains("..."), msgUrl.Length.ToString());
     }
 
     static void TestBridgeInProc()

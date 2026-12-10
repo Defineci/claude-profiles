@@ -16,7 +16,7 @@ Varsayılan dil İngilizcedir. Türkçeyi **Ayarlar → Dil** bölümünden seç
 - **Senkron** – ana Claude'daki ayarları ve uzantıları diğer profillere kopyalar. Profillerin MCP sunucularına *ekleme* yapar, profilin kendi sunucularını silmez. Her değişiklikten önce config'in yedeği alınır. **Değişiklikleri önizle** düğmesi, senkronun neler yapacağını hiçbir şeyi değiştirmeden gösterir.
 - **Profil bazlı seçim** (isteğe bağlı) – varsayılan olarak her MCP sunucusu ve her skill tüm profillerde kullanılır. *Ayarlar → MCP sunucularını ve skill'leri profil profil seç* seçeneğini açarsan her öğede bir *Profiller* etiketi çıkar; öğeyi yalnızca bazı profillerle sınırlayabilirsin. Ayarı kapatsan da seçimlerin hatırlanır.
 - **Profil renkleri** – her profile bir renk seç (kartındaki renk düğmesi); hesaplar uygulamada ve tepsi panelinde kolay ayırt edilir.
-- İsteğe bağlı **Windows ile başlat**, güncelleme bildirimi ve hata bildirimine ekleyebileceğin bir **Tanı** raporu (yalnızca yollar ve anahtar adları; hesap ya da sohbet bilgisi yok). **Sorun bildir** düğmesi bu raporu (Windows kullanıcı adın yer tutucuyla değiştirilmiş olarak) kopyalar ve GitHub hata sayfasını açar.
+- İsteğe bağlı **Windows ile başlat**, güncelleme bildirimi ve hata bildirimine ekleyebileceğin bir **Tanı** raporu (yalnızca yollar ve anahtar adları; hesap ya da sohbet bilgisi yok). **Sorun bildir** küçük bir form açar: neyin yanlış gittiğini yazarsın, uygulama bunu tanı raporuyla birlikte geliştiriciye gönderir (Windows kullanıcı adın yer tutucuyla değiştirilir). Kopyanda gönderim ayarlı değilse raporu kopyalar ve bunun yerine GitHub hata sayfasını açar.
 - **Güncelleme** – açılışta bu projenin GitHub Releases sayfasına bakar (kapatılabilir) ve istersen yeni sürümü senin için kurar.
 
 ## Kurulum
@@ -39,7 +39,7 @@ Gereksinimler: Windows 10/11 (x64) ve Claude masaüstü uygulaması. .NET çalı
 
 ## Gizlilik
 
-Telemetri, hesap ya da arka plan servisi yok. Uygulamanın yaptığı tek ağ isteği, isteğe bağlı güncelleme denetimidir (`api.github.com`; güncellemeyi seçersen `github.com`'dan indirme). Senin ya da hesapların hakkında hiçbir şey göndermez. Kaldırma işlemi profillerdeki skill köprüsü kaydını temizler; profillerin, hesapların ve skill'lerin silinmez.
+Telemetri, hesap ya da arka plan servisi yok. Uygulamanın yaptığı ağ istekleri: isteğe bağlı güncelleme denetimi (`api.github.com`; güncellemeyi seçersen `github.com`'dan indirme) ve *Sorun bildir* formunda **yalnızca Gönder'e bastığında** giden sorun raporu (yazdığın metin, isteğe bağlı iletişim bilgin ve işaretli bıraktıysan tanı raporu). Senin ya da hesapların hakkında başka hiçbir şey gönderilmez. Kaldırma işlemi profillerdeki skill köprüsü kaydını temizler; profillerin, hesapların ve skill'lerin silinmez.
 
 ## Kaynaktan derleme
 

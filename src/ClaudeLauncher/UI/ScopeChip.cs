@@ -46,22 +46,27 @@ public static class ScopeChip
         Action refreshLabel = () => { label.Text = Scope.Describe(get()); };
         refreshLabel();
 
+        var toggle = new MenuToggle();
+        toggle.Attach(chip);
+
         chip.MouseEnter += (s, e) => chip.Background = Theme.CardHover;
         chip.MouseLeave += (s, e) => chip.Background = Theme.Field;
         chip.MouseLeftButtonUp += (s, e) =>
         {
             e.Handled = true;
-            Open(chip, get, set, changed, refreshLabel);
+            if (toggle.ShouldSkip()) return;   // second press on the open menu: just close it
+            Open(chip, get, set, changed, refreshLabel, toggle);
         };
         return chip;
     }
 
-    static void Open(FrameworkElement target, Func<List<int>> get, Action<List<int>> set, Action changed, Action refreshLabel)
+    static void Open(FrameworkElement target, Func<List<int>> get, Action<List<int>> set, Action changed, Action refreshLabel, MenuToggle toggle)
     {
         var profiles = ProfileManager.Cached();
         var existing = profiles.Select(p => p.N).ToList();
 
         var cm = new ContextMenu { Style = Theme.Style("CtxMenu"), PlacementTarget = target, Placement = PlacementMode.Bottom };
+        toggle.Track(cm);
 
         if (profiles.Count == 0)
         {

@@ -60,10 +60,13 @@ jobs:
 
       - name: Publish (single-file, self-contained)
         shell: pwsh
+        env:
+          # Optional repository secret: where "Report a problem" sends reports (a Discord webhook URL). Empty = GitHub fallback.
+          REPORT_ENDPOINT: ${{ secrets.REPORT_WEBHOOK }}
         run: >
           dotnet publish src/ClaudeLauncher/ClaudeLauncher.csproj -c Release -r win-x64 --self-contained true
           -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true
-          "-p:Version=$env:VERSION" -o dist
+          "-p:Version=$env:VERSION" "-p:ReportEndpoint=$env:REPORT_ENDPOINT" -o dist
 
       - name: Make sure Inno Setup is available
         shell: pwsh

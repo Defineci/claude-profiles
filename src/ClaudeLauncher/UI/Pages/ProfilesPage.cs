@@ -123,7 +123,13 @@ public class ProfilesPage : PageBase
         DockPanel.SetDock(ren, Dock.Right);
         btns.Children.Add(ren);
         Button colorBtn = null;
-        colorBtn = Ui.IconBtn(Theme.GColor, Loc.T("Choose a color", "Renk seç"), () => PickColor(p, colorBtn));
+        var colorToggle = new MenuToggle();
+        colorBtn = Ui.IconBtn(Theme.GColor, Loc.T("Choose a color", "Renk seç"), () =>
+        {
+            if (colorToggle.ShouldSkip()) return;   // second press on the open menu: just close it
+            PickColor(p, colorBtn, colorToggle);
+        });
+        colorToggle.Attach(colorBtn);
         DockPanel.SetDock(colorBtn, Dock.Right);
         btns.Children.Add(colorBtn);
 
@@ -149,10 +155,11 @@ public class ProfilesPage : PageBase
 
     // ---------------- Color ----------------
 
-    void PickColor(ProfileInfo p, FrameworkElement anchor)
+    void PickColor(ProfileInfo p, FrameworkElement anchor, MenuToggle toggle)
     {
         var current = ProfileColors.Get(p.N);
         var cm = new ContextMenu { Style = Theme.Style("CtxMenu"), PlacementTarget = anchor, Placement = PlacementMode.Bottom };
+        toggle.Track(cm);
         cm.Items.Add(ColorItem(Loc.T("Default", "Varsayılan"), Theme.BadgeColor(p.N), current == null, () => SetColor(p, null)));
         foreach (var sw in ProfileColors.Palette)
         {

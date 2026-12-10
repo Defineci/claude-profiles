@@ -33,7 +33,7 @@ public class DiagnosticsPage : PageBase
             catch { }
         }, Theme.GFolder);
         var report = Ui.Btn(Loc.T("Report a problem", "Sorun bildir"), ReportProblem, Theme.GInfo);
-        report.ToolTip = Loc.T("Opens the GitHub bug page and copies the report (with your Windows user name hidden) to the clipboard.", "GitHub hata sayfasını açar ve raporu (Windows kullanıcı adın gizlenmiş olarak) panoya kopyalar.");
+        report.ToolTip = Loc.T("Describe the problem and send it to the developer together with the diagnostics report.", "Sorunu yaz; tanı raporuyla birlikte geliştiriciye gönderilsin.");
         gen.Margin = new Thickness(0, 0, 10, 0);
         copy.Margin = new Thickness(0, 0, 10, 0);
         report.Margin = new Thickness(0, 0, 10, 0);
@@ -77,24 +77,54 @@ public class DiagnosticsPage : PageBase
         if (_note != null) _note.Text = "";
     }
 
-    void ReportProblem()
+    void Note(string text) { if (_note != null) _note.Text = text; }
+
+    async void ReportProblem()
     {
         var owner = Window.GetWindow(this);
-        if (_building || _report.Length == 0)
+        bool auto = ReportSender.Configured;
+        var input = Dialogs.Report(owner, auto);
+        if (input == null) return;
+
+        string report = null;
+        if (input.IncludeReport)
         {
-            if (_note != null) _note.Text = Loc.T("The report is still being prepared, try again in a moment.", "Rapor hâlâ hazırlanıyor, birazdan tekrar dene.");
-            return;
+            Note(Loc.T("Preparing report…", "Rapor hazırlanıyor…"));
+            try { report = _report.Length > 0 && !_building ? _report : await Task.Run(() => Diagnostics.Build()); }
+            catch (Exception e) { report = "Could not create the report: " + e; }
         }
-        var ok = Dialogs.Confirm(owner, Loc.T("Report a problem", "Sorun bildir"),
-            Loc.T("This copies the diagnostics report to your clipboard (your Windows user name is replaced with a placeholder) and opens the \"new issue\" page on GitHub.\n\nOn that page, describe what went wrong, then paste the report into the marked box with Ctrl+V. You need a free GitHub account to send it. The report has no chats or account details.",
-                  "Tanı raporu panoya kopyalanır (Windows kullanıcı adın yerine bir yer tutucu yazılır) ve GitHub'da \"yeni sorun\" sayfası açılır.\n\nO sayfada neyin yanlış gittiğini yaz, sonra raporu işaretli kutuya Ctrl+V ile yapıştır. Göndermek için ücretsiz bir GitHub hesabı gerekir. Raporda sohbet ya da hesap bilgisi yoktur."),
-            Loc.T("Open GitHub", "GitHub'ı aç"), false);
-        if (!ok) return;
-        try { Clipboard.SetText(IssueReport.Anonymize(_report)); }
-        catch (Exception e) { if (_note != null) _note.Text = Loc.T("Could not copy: ", "Kopyalanamadı: ") + e.Message; }
-        try { Process.Start(new ProcessStartInfo(IssueReport.NewIssueUrl()) { UseShellExecute = true }); }
-        catch (Exception e) { if (_note != null) _note.Text = Loc.T("Could not open the browser: ", "Tarayıcı açılamadı: ") + e.Message; return; }
-        if (_note != null) _note.Text = Loc.T("Report copied. Paste it into the GitHub page.", "Rapor kopyalandı. GitHub sayfasına yapıştır.");
+
+        if (auto)
+        {
+            Note(Loc.T("Sending…", "Gönderiliyor…"));
+            var err = await ReportSender.SendAsync(ReportSender.Endpoint, input.Message, input.Contact, report);
+            if (err == null)
+            {
+                Note("");
+                Dialogs.Info(owner, Loc.T("Report sent", "Rapor gönderildi"), Loc.T("Thank you! Your report was sent to the developer.", "Teşekkürler! Raporun geliştiriciye gönderildi."));
+                return;
+            }
+            Note("");
+            if (!Dialogs.Confirm(owner, Loc.T("Could not send", "Gönderilemedi"),
+                err + Loc.T("\n\nYou can send it through GitHub instead: the report is copied to your clipboard and GitHub's bug page opens. Open GitHub?",
+                            "\n\nBunun yerine GitHub üzerinden gönderebilirsin: rapor panoya kopyalanır ve GitHub'ın hata sayfası açılır. GitHub açılsın mı?"),
+                Loc.T("Open GitHub", "GitHub'ı aç"), false)) return;
+        }
+        OpenOnGitHub(input, report);
+    }
+
+    void OpenOnGitHub(Dialogs.ReportInput input, string report)
+    {
+        if (!string.IsNullOrEmpty(report))
+        {
+            try { Clipboard.SetText(IssueReport.Anonymize(report)); }
+            catch (Exception e) { Note(Loc.T("Could not copy: ", "Kopyalanamadı: ") + e.Message); }
+        }
+        try { Process.Start(new ProcessStartInfo(IssueReport.NewIssueUrl(input.Message)) { UseShellExecute = true }); }
+        catch (Exception e) { Note(Loc.T("Could not open the browser: ", "Tarayıcı açılamadı: ") + e.Message); return; }
+        Note(string.IsNullOrEmpty(report)
+            ? Loc.T("GitHub page opened.", "GitHub sayfası açıldı.")
+            : Loc.T("Report copied. Paste it into the GitHub page.", "Rapor kopyalandı. GitHub sayfasına yapıştır."));
     }
 
     void CopyReport()

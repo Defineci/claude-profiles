@@ -96,9 +96,13 @@ public class SettingsPage : PageBase
         label.Children.Add(chevron);
 
         var btn = new Button { Style = Theme.Style("BtnGhost"), Content = label, MinWidth = 150 };
+        var toggle = new MenuToggle();
+        toggle.Attach(btn);
         btn.Click += (s, e) =>
         {
+            if (toggle.ShouldSkip()) return;   // second press on the open menu: just close it
             var cm = new ContextMenu { Style = Theme.Style("CtxMenu"), PlacementTarget = btn, Placement = PlacementMode.Bottom };
+            toggle.Track(cm);
             foreach (var opt in new[] { new[] { Loc.English, "English" }, new[] { Loc.Turkish, "Türkçe" } })
             {
                 string code = opt[0];

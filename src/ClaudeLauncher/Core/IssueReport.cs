@@ -29,11 +29,16 @@ public static class IssueReport
     }
 
     /// <summary>The "new issue" page of this project, with a short template already filled in.</summary>
-    public static string NewIssueUrl()
+    public static string NewIssueUrl() { return NewIssueUrl(null); }
+
+    /// <summary>Same, with what the person typed already placed under "What happened?" (shortened to keep the address short).</summary>
+    public static string NewIssueUrl(string message)
     {
+        var typed = Anonymize((message ?? "").Trim());
+        if (typed.Length > 600) typed = typed.Substring(0, 600) + "...";
         var sb = new StringBuilder();
         sb.AppendLine("**What happened?**");
-        sb.AppendLine("<!-- Describe the problem in a few words. -->");
+        sb.AppendLine(typed.Length > 0 ? typed : "<!-- Describe the problem in a few words. -->");
         sb.AppendLine();
         sb.AppendLine("**What did you expect?**");
         sb.AppendLine();
