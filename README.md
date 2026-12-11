@@ -39,7 +39,7 @@ Requirements: Windows 10/11 (x64) and the Claude desktop app. The .NET runtime i
 
 ## Privacy
 
-No telemetry, no account, no background service. The network requests the app makes are the optional update check to `api.github.com` (and the download from `github.com` when you choose to update), and a problem report **only when you press Send** in the *Report a problem* form (what you typed plus the diagnostics report). If you agree when the app asks on first start (you can change this in *Settings*), it also sends **one** anonymous "new install" note, once: app version, Windows version and language. Nothing else about you or your accounts is sent. Uninstalling removes the skill bridge entry from your profiles; your profiles, accounts and skills are not deleted.
+No telemetry, no account, no background service. The network requests the app makes are the optional update check to `api.github.com` (and the download from `github.com` when you choose to update), and a problem report **only when you press Send** in the *Report a problem* form (what you typed plus the diagnostics report). Nothing else about you or your accounts is sent. Uninstalling removes the skill bridge entry from your profiles; your profiles, accounts and skills are not deleted.
 
 ## Build from source
 

@@ -61,16 +61,6 @@ public class SettingsPage : PageBase
             Ui.Toggle(Settings.Current.PerProfileChoice, SetPerProfile));
         Add(Ui.Card(perProfile));
 
-        // ---- Install note (only in copies that have a report address built in) ----
-        if (ReportSender.Configured)
-        {
-            var note = Ui.SettingRow(Loc.T("Tell the developer about this install", "Bu kurulumu geliştiriciye bildir"),
-                Loc.T("Sends one anonymous note, once: app version, Windows version and language. Nothing else, and never again.",
-                      "Tek bir anonim not gönderir, bir kez: uygulama sürümü, Windows sürümü ve dil. Başka bir şey yok, bir daha da gönderilmez."),
-                Ui.Toggle(Settings.Current.SendInstallNote, SetInstallNote));
-            Add(Ui.Card(note));
-        }
-
         // ---- Updates ----
         Add(UpdateUi.SettingsCard());
 
@@ -114,14 +104,6 @@ public class SettingsPage : PageBase
             new DropItem { Text = "Türkçe", Checked = Loc.Language == Loc.Turkish, Click = () => SetLanguage(Loc.Turkish) }
         });
         return btn;
-    }
-
-    async void SetInstallNote(bool on)
-    {
-        Settings.Current.InstallNoteAsked = true;
-        Settings.Current.SendInstallNote = on;
-        Settings.Save();
-        if (on) await App.Instance.SendInstallNoteNow();
     }
 
     async void SetPerProfile(bool on)

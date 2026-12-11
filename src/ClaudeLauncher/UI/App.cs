@@ -101,53 +101,6 @@ public class App : Application
         _main.Topmost = true;      // bring-to-front trick
         _main.Topmost = false;
         _main.Focus();
-        Dispatcher.BeginInvoke(new Action(MaybeAnnounceInstall), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
-    }
-
-    // ---------------- One-time "new install" note ----------------
-
-    bool _announceChecked;
-
-    /// <summary>
-    /// Asks once (with the window on screen) whether the app may tell the developer, anonymously, that it was installed,
-    /// and sends that single note if the answer is yes. Does nothing when no report address is built into this copy.
-    /// </summary>
-    async void MaybeAnnounceInstall()
-    {
-        try
-        {
-            if (_announceChecked) return;
-            var st = Settings.Current;
-            if (!ReportSender.Configured || st.InstallNoteSent) { _announceChecked = true; return; }
-
-            if (!st.InstallNoteAsked)
-            {
-                var owner = Owner;
-                if (owner == null) return;      // ask later, when the window is visible
-                _announceChecked = true;
-                bool ok = Dialogs.Confirm(owner,
-                    Loc.T("Tell the developer?", "Geliştiriciye haber verilsin mi?"),
-                    Loc.T("Claude Profiles can send one anonymous note to the developer, once, saying that the app was installed. It contains only the app version, your Windows version and the language. No name, no accounts, no files. (Like any web request it passes through Discord's servers, but the developer does not receive your IP address.)\n\nThis only helps the developer see that the app is used. You can change your mind any time in Settings.",
-                          "Claude Profiles, uygulamanın kurulduğunu söyleyen tek bir anonim not gönderebilir. İçinde yalnızca uygulama sürümü, Windows sürümün ve dil olur. İsim, hesap ya da dosya yok. (Her web isteği gibi Discord sunucularından geçer ama geliştirici IP adresini almaz.)\n\nBu yalnızca geliştiricinin uygulamanın kullanıldığını görmesine yarar. Fikrini istediğin zaman Ayarlar'dan değiştirebilirsin."),
-                    Loc.T("Send it", "Gönder"), false, Loc.T("No thanks", "Hayır, teşekkürler"));
-                st.InstallNoteAsked = true;
-                st.SendInstallNote = ok;
-                Settings.Save();
-            }
-            _announceChecked = true;
-            if (st.SendInstallNote) await SendInstallNoteNow();
-        }
-        catch (Exception ex) { Log.Write("Install note: " + ex.Message); }
-    }
-
-    /// <summary>Sends the note if it is allowed and was not sent yet (also used when the Settings switch is turned on).</summary>
-    public async Task SendInstallNoteNow()
-    {
-        var st = Settings.Current;
-        if (!ReportSender.Configured || !st.SendInstallNote || st.InstallNoteSent) return;
-        var err = await ReportSender.SendInstallAsync(ReportSender.Endpoint);
-        if (err == null) { st.InstallNoteSent = true; Settings.Save(); }
-        else Log.Write("Install note not sent: " + err);
     }
 
     public void RefreshUi()
