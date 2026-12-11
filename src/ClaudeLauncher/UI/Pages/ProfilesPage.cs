@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
@@ -17,7 +18,7 @@ public class ProfilesPage : PageBase
 
     public override void Tick()
     {
-        if (!_busy) Refresh();
+        if (!_busy && !DropMenu.AnyOpen) Refresh();   // do not rebuild the page under an open drop-down
     }
 
     protected override void Build()
@@ -122,14 +123,9 @@ public class ProfilesPage : PageBase
         var ren = Ui.IconBtn(Theme.GEdit, Loc.T("Rename", "Adını değiştir"), () => Rename(p));
         DockPanel.SetDock(ren, Dock.Right);
         btns.Children.Add(ren);
-        Button colorBtn = null;
-        var colorToggle = new MenuToggle();
-        colorBtn = Ui.IconBtn(Theme.GColor, Loc.T("Choose a color", "Renk seç"), () =>
-        {
-            if (colorToggle.ShouldSkip()) return;   // second press on the open menu: just close it
-            PickColor(p, colorBtn, colorToggle);
-        });
-        colorToggle.Attach(colorBtn);
+        DropMenu colorMenu = null;
+        var colorBtn = Ui.IconBtn(Theme.GColor, Loc.T("Choose a color", "Renk seç"), () => colorMenu.Toggle(() => ColorItems(p)));
+        colorMenu = new DropMenu(colorBtn);
         DockPanel.SetDock(colorBtn, Dock.Right);
         btns.Children.Add(colorBtn);
 
@@ -155,29 +151,19 @@ public class ProfilesPage : PageBase
 
     // ---------------- Color ----------------
 
-    void PickColor(ProfileInfo p, FrameworkElement anchor, MenuToggle toggle)
+    List<DropItem> ColorItems(ProfileInfo p)
     {
         var current = ProfileColors.Get(p.N);
-        var cm = new ContextMenu { Style = Theme.Style("CtxMenu"), PlacementTarget = anchor, Placement = PlacementMode.Bottom };
-        toggle.Track(cm);
-        cm.Items.Add(ColorItem(Loc.T("Default", "Varsayılan"), Theme.BadgeColor(p.N), current == null, () => SetColor(p, null)));
+        var items = new List<DropItem>
+        {
+            new DropItem { Text = Loc.T("Default", "Varsayılan"), Dot = Theme.BadgeColor(p.N), Checked = current == null, Click = () => SetColor(p, null) }
+        };
         foreach (var sw in ProfileColors.Palette)
         {
             var hex = sw.Hex;
-            cm.Items.Add(ColorItem(sw.Name, hex, string.Equals(current, hex, StringComparison.OrdinalIgnoreCase), () => SetColor(p, hex)));
+            items.Add(new DropItem { Text = sw.Name, Dot = hex, Checked = string.Equals(current, hex, StringComparison.OrdinalIgnoreCase), Click = () => SetColor(p, hex) });
         }
-        cm.IsOpen = true;
-    }
-
-    static MenuItem ColorItem(string name, string hex, bool selected, Action click)
-    {
-        var row = new StackPanel { Orientation = Orientation.Horizontal };
-        row.Children.Add(new TextBlock { Text = selected ? "✓" : "", Width = 18, VerticalAlignment = VerticalAlignment.Center });
-        row.Children.Add(new Border { Width = 14, Height = 14, CornerRadius = new CornerRadius(7), Background = Theme.Brush(hex), Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center });
-        row.Children.Add(new TextBlock { Text = name, MinWidth = 70, VerticalAlignment = VerticalAlignment.Center });
-        var item = new MenuItem { Header = row, Style = Theme.Style("CtxItemNormal") };
-        item.Click += (s, e) => click();
-        return item;
+        return items;
     }
 
     void SetColor(ProfileInfo p, string hex)

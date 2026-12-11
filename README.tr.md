@@ -39,7 +39,7 @@ Gereksinimler: Windows 10/11 (x64) ve Claude masaüstü uygulaması. .NET çalı
 
 ## Gizlilik
 
-Telemetri, hesap ya da arka plan servisi yok. Uygulamanın yaptığı ağ istekleri: isteğe bağlı güncelleme denetimi (`api.github.com`; güncellemeyi seçersen `github.com`'dan indirme) ve *Sorun bildir* formunda **yalnızca Gönder'e bastığında** giden sorun raporu (yazdığın metin, isteğe bağlı iletişim bilgin ve işaretli bıraktıysan tanı raporu). Senin ya da hesapların hakkında başka hiçbir şey gönderilmez. Kaldırma işlemi profillerdeki skill köprüsü kaydını temizler; profillerin, hesapların ve skill'lerin silinmez.
+Telemetri, hesap ya da arka plan servisi yok. Uygulamanın yaptığı ağ istekleri: isteğe bağlı güncelleme denetimi (`api.github.com`; güncellemeyi seçersen `github.com`'dan indirme) ve *Sorun bildir* formunda **yalnızca Gönder'e bastığında** giden sorun raporu (yazdığın metin ve tanı raporu). Senin ya da hesapların hakkında başka hiçbir şey gönderilmez. Kaldırma işlemi profillerdeki skill köprüsü kaydını temizler; profillerin, hesapların ve skill'lerin silinmez.
 
 ## Kaynaktan derleme
 

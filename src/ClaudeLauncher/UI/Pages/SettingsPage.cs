@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics;
+using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
 using System.Windows;
@@ -96,26 +97,12 @@ public class SettingsPage : PageBase
         label.Children.Add(chevron);
 
         var btn = new Button { Style = Theme.Style("BtnGhost"), Content = label, MinWidth = 150 };
-        var toggle = new MenuToggle();
-        toggle.Attach(btn);
-        btn.Click += (s, e) =>
+        var menu = new DropMenu(btn);
+        btn.Click += (s, e) => menu.Toggle(() => new List<DropItem>
         {
-            if (toggle.ShouldSkip()) return;   // second press on the open menu: just close it
-            var cm = new ContextMenu { Style = Theme.Style("CtxMenu"), PlacementTarget = btn, Placement = PlacementMode.Bottom };
-            toggle.Track(cm);
-            foreach (var opt in new[] { new[] { Loc.English, "English" }, new[] { Loc.Turkish, "Türkçe" } })
-            {
-                string code = opt[0];
-                var item = new MenuItem
-                {
-                    Header = (code == Loc.Language ? "✓   " : "      ") + opt[1],
-                    Style = Theme.Style("CtxItemNormal")
-                };
-                item.Click += (s2, e2) => SetLanguage(code);
-                cm.Items.Add(item);
-            }
-            cm.IsOpen = true;
-        };
+            new DropItem { Text = "English", Checked = Loc.Language == Loc.English, Click = () => SetLanguage(Loc.English) },
+            new DropItem { Text = "Türkçe", Checked = Loc.Language == Loc.Turkish, Click = () => SetLanguage(Loc.Turkish) }
+        });
         return btn;
     }
 

@@ -77,65 +77,45 @@ public static class Dialogs
         d.ShowDialog();
     }
 
-    public class ReportInput
-    {
-        public string Message = "";
-        public string Contact = "";
-        public bool IncludeReport = true;
-    }
-
     /// <summary>
-    /// The "Report a problem" form: what went wrong, an optional way to reach the person, and whether to attach the diagnostics report.
-    /// autoSend: true when the app can send the report by itself (changes the wording only). Returns null when cancelled.
+    /// The "Report a problem" form: one box for what went wrong (the diagnostics report is always attached by the caller).
+    /// autoSend: true when the app can send the report by itself (changes the wording only). Returns the text, or null when cancelled.
     /// </summary>
-    public static ReportInput Report(Window owner, bool autoSend)
+    public static string Report(Window owner, bool autoSend)
     {
         var d = new Dlg(owner, Loc.T("Report a problem", "Sorun bildir"));
         var root = new StackPanel { Margin = new Thickness(24), Width = 440 };
         root.Children.Add(Ui.Text(Loc.T("Report a problem", "Sorun bildir"), 17, null, true));
 
         var intro = Ui.Text(autoSend
-            ? Loc.T("Tell us what went wrong. The app adds a diagnostics report by itself and sends both to the developer. Nothing else is sent.",
-                    "Neyin yanlış gittiğini yaz. Uygulama tanı raporunu kendisi ekler ve ikisini birlikte geliştiriciye gönderir. Başka hiçbir şey gönderilmez.")
+            ? Loc.T("Tell us what went wrong. The app adds a diagnostics report by itself and sends both to the developer.",
+                    "Neyin yanlış gittiğini yaz. Uygulama tanı raporunu kendisi ekler ve ikisini birlikte geliştiriciye gönderir.")
             : Loc.T("Tell us what went wrong. The report is copied to your clipboard and GitHub's bug page opens, where you paste it.",
                     "Neyin yanlış gittiğini yaz. Rapor panoya kopyalanır ve GitHub'ın hata sayfası açılır; orada yapıştırırsın."),
             13, Theme.Muted, false, true);
         intro.Margin = new Thickness(0, 10, 0, 14);
         root.Children.Add(intro);
 
-        var l1 = Ui.Text(Loc.T("What went wrong?", "Ne yanlış gitti?"), 13, null, true);
-        l1.Margin = new Thickness(0, 0, 0, 6);
-        root.Children.Add(l1);
         var msg = new TextBox
         {
             AcceptsReturn = true,
             TextWrapping = TextWrapping.Wrap,
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-            Height = 110,
+            Height = 130,
             MaxLength = ReportSender.MaxMessage
         };
         root.Children.Add(msg);
 
-        var l2 = Ui.Text(Loc.T("How can we reach you? (optional, e.g. an email or Discord name)", "Sana nasıl ulaşalım? (isteğe bağlı, örn. e-posta ya da Discord adı)"), 13, null, true);
-        l2.Margin = new Thickness(0, 14, 0, 6);
-        root.Children.Add(l2);
-        var contact = new TextBox { MaxLength = ReportSender.MaxContact };
-        root.Children.Add(contact);
-
-        var tog = Ui.Toggle(true, null);
-        tog.Margin = new Thickness(0, 0, 14, 0);
-        var togText = Ui.Col(
-            Ui.Text(Loc.T("Include the diagnostics report", "Tanı raporunu ekle"), 13),
-            Ui.Muted(Loc.T("Paths and setting names only. Your Windows user name is hidden. No accounts or chats.", "Yalnızca yollar ve ayar adları. Windows kullanıcı adın gizlenir. Hesap ya da sohbet yok."), 12));
-        var togRow = Ui.Row(tog, togText);
-        togRow.Margin = new Thickness(0, 16, 0, 0);
-        root.Children.Add(togRow);
+        var note = Ui.Muted(Loc.T("The report has paths and setting names only. Your Windows user name is hidden. No accounts, no chats.",
+                                  "Raporda yalnızca yollar ve ayar adları var. Windows kullanıcı adın gizlenir. Hesap ya da sohbet yok."), 12);
+        note.Margin = new Thickness(0, 10, 0, 0);
+        root.Children.Add(note);
 
         var err = Ui.Text("", 12.5, Theme.Danger, false, true);
-        err.Margin = new Thickness(0, 10, 0, 0);
+        err.Margin = new Thickness(0, 8, 0, 0);
         root.Children.Add(err);
 
-        ReportInput result = null;
+        string result = null;
         var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 14, 0, 0) };
         var cancel = Ui.Btn(Loc.T("Cancel", "Vazgeç"), () => { d.DialogResult = false; });
         cancel.Margin = new Thickness(0, 0, 8, 0);
@@ -144,7 +124,7 @@ public static class Dialogs
         var send = Ui.Btn(autoSend ? Loc.T("Send", "Gönder") : Loc.T("Continue", "Devam"), () =>
         {
             if (msg.Text.Trim().Length < 3) { err.Text = Loc.T("Please describe the problem first.", "Lütfen önce sorunu yaz."); msg.Focus(); return; }
-            result = new ReportInput { Message = msg.Text.Trim(), Contact = contact.Text.Trim(), IncludeReport = tog.IsChecked == true };
+            result = msg.Text.Trim();
             d.DialogResult = true;
         }, null, "BtnPrimary");
         row.Children.Add(send);

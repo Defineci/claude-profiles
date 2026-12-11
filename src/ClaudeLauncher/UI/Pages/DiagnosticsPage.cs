@@ -83,21 +83,19 @@ public class DiagnosticsPage : PageBase
     {
         var owner = Window.GetWindow(this);
         bool auto = ReportSender.Configured;
-        var input = Dialogs.Report(owner, auto);
-        if (input == null) return;
+        var message = Dialogs.Report(owner, auto);
+        if (message == null) return;
 
-        string report = null;
-        if (input.IncludeReport)
-        {
-            Note(Loc.T("Preparing report…", "Rapor hazırlanıyor…"));
-            try { report = _report.Length > 0 && !_building ? _report : await Task.Run(() => Diagnostics.Build()); }
-            catch (Exception e) { report = "Could not create the report: " + e; }
-        }
+        // The diagnostics report is always attached.
+        string report;
+        Note(Loc.T("Preparing report…", "Rapor hazırlanıyor…"));
+        try { report = _report.Length > 0 && !_building ? _report : await Task.Run(() => Diagnostics.Build()); }
+        catch (Exception e) { report = "Could not create the report: " + e; }
 
         if (auto)
         {
             Note(Loc.T("Sending…", "Gönderiliyor…"));
-            var err = await ReportSender.SendAsync(ReportSender.Endpoint, input.Message, input.Contact, report);
+            var err = await ReportSender.SendAsync(ReportSender.Endpoint, message, "", report);
             if (err == null)
             {
                 Note("");
@@ -110,17 +108,17 @@ public class DiagnosticsPage : PageBase
                             "\n\nBunun yerine GitHub üzerinden gönderebilirsin: rapor panoya kopyalanır ve GitHub'ın hata sayfası açılır. GitHub açılsın mı?"),
                 Loc.T("Open GitHub", "GitHub'ı aç"), false)) return;
         }
-        OpenOnGitHub(input, report);
+        OpenOnGitHub(message, report);
     }
 
-    void OpenOnGitHub(Dialogs.ReportInput input, string report)
+    void OpenOnGitHub(string message, string report)
     {
         if (!string.IsNullOrEmpty(report))
         {
             try { Clipboard.SetText(IssueReport.Anonymize(report)); }
             catch (Exception e) { Note(Loc.T("Could not copy: ", "Kopyalanamadı: ") + e.Message); }
         }
-        try { Process.Start(new ProcessStartInfo(IssueReport.NewIssueUrl(input.Message)) { UseShellExecute = true }); }
+        try { Process.Start(new ProcessStartInfo(IssueReport.NewIssueUrl(message)) { UseShellExecute = true }); }
         catch (Exception e) { Note(Loc.T("Could not open the browser: ", "Tarayıcı açılamadı: ") + e.Message); return; }
         Note(string.IsNullOrEmpty(report)
             ? Loc.T("GitHub page opened.", "GitHub sayfası açıldı.")
