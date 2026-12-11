@@ -108,6 +108,7 @@ public static class ReportSender
     {
         var o = new JsonObject
         {
+            ["type"] = "report",
             ["app"] = "Claude Profiles",
             ["version"] = AppPaths.Version,
             ["windows"] = Environment.OSVersion.Version.ToString(),
@@ -115,6 +116,19 @@ public static class ReportSender
             ["message"] = Clip(message, MaxMessage),
             ["contact"] = Clip(contact, MaxContact),
             ["report"] = report ?? ""
+        };
+        return o.ToJsonString();
+    }
+
+    public static string BuildInstallJson()
+    {
+        var o = new JsonObject
+        {
+            ["type"] = "install",
+            ["app"] = "Claude Profiles",
+            ["version"] = AppPaths.Version,
+            ["windows"] = Environment.OSVersion.Version.ToString(),
+            ["language"] = Loc.Language
         };
         return o.ToJsonString();
     }
@@ -199,5 +213,45 @@ public static class ReportSender
             Log.Write("Report send failed: " + e.Message);
             return Loc.T("The report could not be sent: ", "Rapor gönderilemedi: ") + e.Message;
         }
+    }
+
+    // ---------------- One-time "new install" note ----------------
+
+    /// <summary>The text of the Discord message for a new install.</summary>
+    public static string BuildInstallContent() { return "**New install** | " + Header(); }
+
+    /// <summary>Sends the one-time "this app was installed" note (version, Windows version, language; nothing else). Returns null on success.</summary>
+    public static Task<string> SendInstallAsync(string endpoint)
+    {
+        return SendInstallCore(endpoint, IsDiscord(endpoint));
+    }
+
+    internal static async Task<string> SendInstallCore(string endpoint, bool discord)
+    {
+        if (!IsValidEndpoint(endpoint)) return "not set up";
+        try
+        {
+            HttpContent body;
+            if (discord)
+            {
+                var payload = new JsonObject
+                {
+                    ["username"] = "Claude Profiles",
+                    ["content"] = BuildInstallContent(),
+                    ["allowed_mentions"] = new JsonObject { ["parse"] = new JsonArray() }
+                };
+                body = new StringContent(payload.ToJsonString(), Encoding.UTF8, "application/json");
+            }
+            else body = new StringContent(BuildInstallJson(), Encoding.UTF8, "application/json");
+
+            using (body)
+            using (var resp = await Http.PostAsync(endpoint.Trim(), body).ConfigureAwait(false))
+            {
+                var code = (int)resp.StatusCode;
+                if (code >= 200 && code < 300) return null;
+                return "HTTP " + code;
+            }
+        }
+        catch (Exception e) { return e.Message; }
     }
 }

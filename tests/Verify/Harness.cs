@@ -717,6 +717,28 @@ public static class Harness
             Check("429 → yoğun mesajı", err != null && (err.Contains("busy") || err.Contains("yoğun")), err);
         }
         finally { f.Stop(); }
+        // ---- one-time "new install" note ----
+        var f2 = new Fake();
+        try
+        {
+            Check("kurulum notu: Discord metni", ReportSender.BuildInstallContent().Contains("New install") && ReportSender.BuildInstallContent().Contains("v" + AppPaths.Version));
+            var ij = JsonNode.Parse(ReportSender.BuildInstallJson());
+            Check("kurulum notu: JSON yalnızca sürüm/Windows/dil", ij["type"].ToString() == "install" && ij["version"].ToString() == AppPaths.Version && ij["language"] != null && ij["message"] == null && ij["report"] == null && ij["contact"] == null);
+            var e1 = ReportSender.SendInstallCore(f2.Url, false).GetAwaiter().GetResult();
+            string b1; lock (f2.Bodies) b1 = f2.Bodies.Count > 0 ? f2.Bodies[0] : "";
+            Check("kurulum notu genel JSON olarak gider", e1 == null && b1.Contains("\"type\":\"install\""), e1 + " " + b1);
+            var e2 = ReportSender.SendInstallCore(f2.Url, true).GetAwaiter().GetResult();
+            string b2; lock (f2.Bodies) b2 = f2.Bodies[f2.Bodies.Count - 1];
+            Check("kurulum notu Discord biçiminde gider, kimse etiketlenmez", e2 == null && b2.Contains("New install") && b2.Contains("\"allowed_mentions\":{\"parse\":[]}") && !b2.Contains("diagnostics"), e2 + " " + b2);
+            f2.Status = 500;
+            var e3 = ReportSender.SendInstallCore(f2.Url, true).GetAwaiter().GetResult();
+            Check("kurulum notu sunucu hatasında hata döner", e3 != null && e3.Contains("500"), e3);
+            Check("kurulum notu adres yoksa gönderilmez", ReportSender.SendInstallAsync("").GetAwaiter().GetResult() != null);
+        }
+        finally { f2.Stop(); }
+        var st0 = new AppSettings();
+        Check("kurulum notu varsayılan: sorulmadı, gönderilmez", !st0.InstallNoteAsked && !st0.SendInstallNote && !st0.InstallNoteSent);
+
         var dead = ReportSender.SendAsync(f.Url, "kapalı sunucu denemesi", "", null).GetAwaiter().GetResult();
         Check("sunucuya ulaşılamazsa hata (çökmez)", dead != null, dead);
         ReportSender.ResetCooldown();

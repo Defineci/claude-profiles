@@ -30,6 +30,13 @@ public class AppSettings
     /// On: the per-item profile lists below decide (an item without a list still goes everywhere).
     /// </summary>
     public bool PerProfileChoice { get; set; } = false;
+
+    /// <summary>The one-time "new install" question has been shown.</summary>
+    public bool InstallNoteAsked { get; set; } = false;
+    /// <summary>The person agreed to send the one-time anonymous "new install" note (version, Windows version, language).</summary>
+    public bool SendInstallNote { get; set; } = false;
+    /// <summary>The note has been sent; it is never sent again.</summary>
+    public bool InstallNoteSent { get; set; } = false;
     /// <summary>MCP server name -> profile numbers that get it. Missing = all profiles.</summary>
     public Dictionary<string, List<int>> McpProfiles { get; set; } = new Dictionary<string, List<int>>();
     /// <summary>Skill folder name -> profile numbers that may use it. Missing = all profiles.</summary>
