@@ -75,7 +75,7 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: 
 ; Normal install: the usual "start now" checkbox on the last page.
 Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchApp}"; Flags: nowait postinstall skipifsilent
 ; Update started from inside the app (silent): start the new version again.
-Filename: "{app}\{#AppExe}"; Flags: nowait runasoriginaluser; Check: RelaunchRequested
+Filename: "{app}\{#AppExe}"; Parameters: "--restart"; Flags: nowait runasoriginaluser; Check: RelaunchRequested
 
 [UninstallRun]
 ; 1) remove the skill bridge entry from the profiles' settings  2) close running copies  3) remove the startup entry

@@ -22,6 +22,8 @@ public class App : Application
     public UpdateInfo Update;          // result of the last successful check
     public string UpdateError;         // why the last check failed (null = ok)
     public bool UpdateBusy;
+    /// <summary>The installer has been started; this copy is about to be closed by it and replaced by the new version.</summary>
+    public bool UpdateInstalling;
     public int UpdateProgress;
 
     public App(bool startMinimized)
@@ -266,7 +268,25 @@ public class App : Application
                 RefreshUi();
                 return;
             }
-            Quit();     // the installer replaces the exe and starts the new version
+            // The installer (running without a window) closes this copy, replaces the exe and starts the new version.
+            // Until then the window stays on screen saying so. The tray icon goes now, so no ghost icon is left behind.
+            UpdateBusy = true;
+            UpdateInstalling = true;
+            try { if (Tray != null) Tray.Dispose(); } catch { }
+            RefreshUi();
+            var guard = new DispatcherTimer { Interval = TimeSpan.FromSeconds(90) };
+            guard.Tick += (s, ev) =>
+            {
+                guard.Stop();
+                UpdateBusy = false;
+                UpdateInstalling = false;
+                Log.Write("update: the installer did not close the app within 90 seconds");
+                Dialogs.Info(Owner, Loc.T("Update", "Güncelleme"),
+                    Loc.T("The update did not finish. The app closes now: start it again and retry; if it keeps failing, download the newest Setup from the GitHub releases page.",
+                          "Güncelleme tamamlanmadı. Uygulama şimdi kapanacak: yeniden aç ve tekrar dene; yine olmazsa GitHub sürümler sayfasından en yeni Setup dosyasını indir."));
+                Quit();
+            };
+            guard.Start();
         }
         catch (Exception ex)
         {

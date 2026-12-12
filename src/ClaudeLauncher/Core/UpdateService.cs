@@ -169,7 +169,7 @@ public static class UpdateService
             if (len < 1024 * 1024) { try { File.Delete(file); } catch { } return Loc.T("The downloaded file looks incomplete.", "İndirilen dosya eksik görünüyor."); }
 
             Log.Write("update: starting " + file);
-            Process.Start(new ProcessStartInfo(file, "/SILENT /SUPPRESSMSGBOXES /NORESTART /RELAUNCH=1") { UseShellExecute = true });
+            Process.Start(new ProcessStartInfo(file, "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /RELAUNCH=1") { UseShellExecute = true });
             return null;
         }
         catch (Exception e)

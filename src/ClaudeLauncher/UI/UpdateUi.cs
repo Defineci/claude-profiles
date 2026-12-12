@@ -16,6 +16,7 @@ public static class UpdateUi
 
     static string Progress(App a)
     {
+        if (a.UpdateInstalling) return Loc.T("Installing the update… the app restarts by itself in a few seconds.", "Güncelleme kuruluyor… uygulama birkaç saniye içinde kendiliğinden yeniden açılır.");
         return a.UpdateProgress > 0
             ? Loc.T("Downloading… ", "İndiriliyor… ") + a.UpdateProgress + "%"
             : Loc.T("Working…", "Çalışıyor…");
