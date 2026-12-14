@@ -131,8 +131,10 @@ Name: "startup"; Description: "{cm:StartWithWindows}"; Flags: unchecked
 Source: "{#SourceExe}"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"
-Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
+; onlyifdoesntexist: an update must not delete and re-create the shortcuts (the desktop icon would vanish and come back);
+; they point at the same exe path, so an existing shortcut keeps working as it is.
+Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"; Flags: onlyifdoesntexist
+Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon; Flags: onlyifdoesntexist
 
 [Registry]
 ; The language picked in this setup becomes the app's language (the app reads it on its next start; the
