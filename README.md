@@ -4,7 +4,7 @@
 
 Claude Profiles is a small tray app. Each account you add gets its own Claude window with its own sign-in, so you can switch between a personal and a work account (or more) without signing out. Settings, MCP servers and skills you set up once are shared with every profile.
 
-English is the default language. Turkish (Türkçe) can be selected in **Settings → Language**. Türkçe açıklama için: [README.tr.md](README.tr.md).
+English is the default language. The app is also available in Türkçe, Español, Deutsch, Français, Português (Brasil), Italiano, Русский, 日本語, 简体中文 and 한국어 — choose one in **Settings → Language**. (The installer itself speaks English, Turkish, Spanish, German, French, Portuguese, Italian, Russian and Japanese.) Türkçe açıklama için: [README.tr.md](README.tr.md).
 
 > **Unofficial project.** Claude Profiles is a community tool. It is not made by, affiliated with or endorsed by Anthropic. "Claude" is a trademark of Anthropic. You need the official Claude desktop app installed.
 
@@ -67,7 +67,7 @@ The release workflow reads an optional repository secret `REPORT_WEBHOOK` (a Dis
 
 ## Adding a language
 
-All UI text is written as `Loc.T("English", "Türkçe")` in the source. Pull requests that add another language (or fix wording) are welcome; open an issue first if you plan a bigger change.
+All UI text is written as `Loc.T("English", "Türkçe")` in the source. English and Turkish live in the code; every other language is one JSON file in `src/ClaudeLauncher/Assets/Lang/` (`es.json`, `de.json`, …): a list of `{"en": …, "tr": …, "t": "your translation"}` entries, where the pair `en` + `tr` identifies the text. To add a language, copy an existing file, translate the `t` values (keep `{0}`-style placeholders and line breaks), and add one line to the `Languages` list in `Core/Loc.cs`. A text without a translation simply stays English. Pull requests that add a language (or fix wording) are welcome; open an issue first if you plan a bigger change.
 
 ## License
 

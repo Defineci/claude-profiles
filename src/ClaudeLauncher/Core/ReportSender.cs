@@ -145,7 +145,7 @@ public static class ReportSender
         message = IssueReport.Anonymize((message ?? "").Trim());
         if (message.Length < 3) return Loc.T("Please describe the problem first.", "Lütfen önce sorunu yaz.");
         var wait = WaitSeconds();
-        if (wait > 0) return Loc.T("Please wait " + wait + " seconds before sending another report.", "Başka bir rapor göndermeden önce " + wait + " saniye bekle.");
+        if (wait > 0) return Loc.F("Please wait {0} seconds before sending another report.", "Başka bir rapor göndermeden önce {0} saniye bekle.", wait);
 
         string rep = null;
         if (!string.IsNullOrEmpty(report))
@@ -187,7 +187,7 @@ public static class ReportSender
                 if (code >= 200 && code < 300) { _lastSent = DateTime.UtcNow; return null; }
                 if (code == 429) return Loc.T("The report service is busy. Please try again in a few minutes.", "Rapor servisi şu an yoğun. Birkaç dakika sonra tekrar dene.");
                 Log.Write("Report send failed: HTTP " + code);
-                return Loc.T("The report could not be sent (server answered " + code + ").", "Rapor gönderilemedi (sunucu " + code + " yanıtı verdi).");
+                return Loc.F("The report could not be sent (server answered {0}).", "Rapor gönderilemedi (sunucu {0} yanıtı verdi).", code);
             }
         }
         catch (TaskCanceledException)

@@ -68,7 +68,37 @@ public static class Harness
         inst.Language = "en";   // person switched back in Settings
         Check("same install language does not override the Settings choice", !Settings.ApplyInstallLanguage(inst, "tr") && inst.Language == "en");
         Check("a different install language (re-install) is adopted", Settings.ApplyInstallLanguage(inst, "en") && inst.Language == "en" && inst.AppliedInstallLanguage == "en");
-        Check("junk install language is ignored", !Settings.ApplyInstallLanguage(inst, "de") && !Settings.ApplyInstallLanguage(inst, null) && !Settings.ApplyInstallLanguage(null, "tr"));
+        Check("junk install language is ignored", !Settings.ApplyInstallLanguage(inst, "xx") && !Settings.ApplyInstallLanguage(inst, null) && !Settings.ApplyInstallLanguage(null, "tr"));
+        Check("a newly supported install language is adopted", Settings.ApplyInstallLanguage(inst, "de") && inst.Language == "de");
+
+        // ---- the other languages (embedded JSON files) ----
+        Check("Normalize: codes, case, region tags", Loc.Normalize("pt-BR") == "pt" && Loc.Normalize("ES") == "es" && Loc.Normalize("zh_CN") == "zh" && Loc.Normalize("xx") == "en" && Loc.Normalize(null) == "en" && Loc.Normalize("") == "en");
+        Check("language list has no duplicate codes", Loc.Languages.Select(l => l.Code).Distinct().Count() == Loc.Languages.Length);
+        Check("English and Turkish come first", Loc.Languages[0].Code == "en" && Loc.Languages[1].Code == "tr");
+        foreach (var lang in Loc.Languages)
+        {
+            if (lang.Code == "en" || lang.Code == "tr") continue;
+            Settings.Current.Language = lang.Code; Settings.Save(); Settings.Reload();
+            Check(lang.Code + ": language is active", Loc.Language == lang.Code && Loc.NativeName(lang.Code) == lang.Native);
+            int n = Loc.Count(lang.Code);
+            Check(lang.Code + ": translation file has the full set of texts", n >= 300, n.ToString());
+            var open = Loc.T("Open", "Aç"); var openStatus = Loc.T("Open", "Açık");
+            Check(lang.Code + ": two different 'Open' texts are translated separately", open != "Open" && openStatus != "Open" && open != openStatus, open + " / " + openStatus);
+            Check(lang.Code + ": an unknown text falls back to English", Loc.T("zzz not translated", "zzz") == "zzz not translated");
+            var wait = Loc.F("Please wait {0} seconds before sending another report.", "Başka bir rapor göndermeden önce {0} saniye bekle.", 42);
+            Check(lang.Code + ": Loc.F fills the placeholder", wait.Contains("42") && !wait.Contains("{0}"), wait);
+            int bad = 0; string badText = "";
+            foreach (var kv in Loc.Load(lang.Code))
+            {
+                var a = System.Text.RegularExpressions.Regex.Matches(kv.Key.Item1, @"\{\d+\}").Cast<System.Text.RegularExpressions.Match>().Select(m => m.Value).OrderBy(x => x).ToList();
+                var b = System.Text.RegularExpressions.Regex.Matches(kv.Value, @"\{\d+\}").Cast<System.Text.RegularExpressions.Match>().Select(m => m.Value).OrderBy(x => x).ToList();
+                bool ok = a.SequenceEqual(b) && kv.Key.Item1.Split('\n').Length == kv.Value.Split('\n').Length;
+                if (!ok) { bad++; badText = kv.Key.Item1; }
+            }
+            Check(lang.Code + ": every text keeps its {n} placeholders and line breaks", bad == 0, badText);
+            Check(lang.Code + ": color names are translated", Loc.T("Red", "Kırmızı") != "Red");
+        }
+        Settings.Current.Language = "en"; Settings.Save(); Settings.Reload();
         var want = Environment.GetEnvironmentVariable("TESTLANG");
         if (want == "tr") { Settings.Current.Language = "tr"; Settings.Save(); Settings.Reload(); }
         Console.WriteLine("  (rest of the tests run in: " + Loc.Language + ")");

@@ -84,7 +84,7 @@ public static class Settings
             if (s.McpProfiles == null) s.McpProfiles = new Dictionary<string, List<int>>();
             if (s.SkillProfiles == null) s.SkillProfiles = new Dictionary<string, List<int>>();
             if (s.ProfileColors == null) s.ProfileColors = new Dictionary<string, string>();
-            if (s.Language != "tr") s.Language = "en";
+            s.Language = Loc.Normalize(s.Language);
             if (ApplyInstallLanguage(s, ReadInstallLanguage())) dirty = true;
             if (string.IsNullOrWhiteSpace(s.Root)) { s.Root = DefaultRoot(); dirty = true; }
             s.Root = s.Root.Trim().TrimEnd('\\', '/');
@@ -102,7 +102,7 @@ public static class Settings
     /// </summary>
     public static bool ApplyInstallLanguage(AppSettings s, string installLang)
     {
-        if (s == null || (installLang != "en" && installLang != "tr")) return false;
+        if (s == null || !Loc.IsSupported(installLang)) return false;
         if (s.AppliedInstallLanguage == installLang) return false;
         s.Language = installLang;
         s.AppliedInstallLanguage = installLang;

@@ -9,5 +9,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="..\..\src\ClaudeLauncher\Core\*.cs" />
+    <EmbeddedResource Include="..\..\src\ClaudeLauncher\Assets\Lang\*.json" LogicalName="lang.%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

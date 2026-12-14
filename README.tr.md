@@ -4,7 +4,7 @@
 
 Claude Profiles, görev çubuğunda duran küçük bir uygulamadır. Eklediğin her hesap kendi Claude penceresinde, kendi girişiyle açılır; kişisel ve iş hesabın (ya da daha fazlası) arasında çıkış yapmadan geçersin. Bir kez ayarladığın MCP sunucuları ve skill'ler tüm profillerle paylaşılır.
 
-Varsayılan dil İngilizcedir. Türkçeyi **Ayarlar → Dil** bölümünden seçebilirsin. English: [README.md](README.md).
+Varsayılan dil İngilizcedir. Uygulama Türkçe, İspanyolca, Almanca, Fransızca, Portekizce (Brezilya), İtalyanca, Rusça, Japonca, Çince (sadeleştirilmiş) ve Korece olarak da kullanılabilir; **Ayarlar → Dil** bölümünden seç. (Kurulum penceresi İngilizce, Türkçe, İspanyolca, Almanca, Fransızca, Portekizce, İtalyanca, Rusça ve Japoncadır.) English: [README.md](README.md).
 
 > **Resmî olmayan proje.** Claude Profiles bir topluluk aracıdır; Anthropic tarafından yapılmamıştır, Anthropic ile bağlantısı yoktur ve onaylanmamıştır. "Claude", Anthropic'in ticari markasıdır. Resmî Claude masaüstü uygulamasının kurulu olması gerekir.
 

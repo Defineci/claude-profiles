@@ -34,6 +34,17 @@ public class App : Application
         Theme.Install(this);
     }
 
+    /// <summary>Tells WPF which language the texts are in, so Chinese, Japanese and Korean pick the right fonts and glyph shapes.</summary>
+    static void UseTextLanguage()
+    {
+        try
+        {
+            FrameworkElement.LanguageProperty.OverrideMetadata(typeof(FrameworkElement),
+                new FrameworkPropertyMetadata(System.Windows.Markup.XmlLanguage.GetLanguage(Loc.CultureTag(Loc.Language))));
+        }
+        catch (Exception ex) { Log.Write("Could not set the text language: " + ex.Message); }
+    }
+
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
@@ -41,6 +52,7 @@ public class App : Application
         {
             Settings.Reload();
             Log.Write("App started (" + AppPaths.Version + ")");
+            UseTextLanguage();
             Tray = new TrayController();
             StartupManager.RepairIfNeeded();
             BackgroundInit();

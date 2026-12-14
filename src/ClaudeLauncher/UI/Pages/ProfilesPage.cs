@@ -66,14 +66,14 @@ public class ProfilesPage : PageBase
             return;
         }
 
-        var wrap = new WrapPanel { Orientation = Orientation.Horizontal };
+        var wrap = new FlowGrid { MinItemWidth = 310, Gap = 14 };
         foreach (var p in list) wrap.Children.Add(ProfileCard(p));
         Add(wrap);
     }
 
     UIElement ProfileCard(ProfileInfo p)
     {
-        var g = new Grid { Width = 276 };
+        var g = new Grid();
         g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         g.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -143,7 +143,6 @@ public class ProfilesPage : PageBase
         g.Children.Add(btns);
 
         var card = Ui.Card(g, 16);
-        card.Margin = new Thickness(0, 0, 14, 14);
         var picked = ProfileColors.Get(p.N);
         if (picked != null) card.BorderBrush = Theme.Brush(picked);
         return card;

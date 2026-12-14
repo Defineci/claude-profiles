@@ -1,0 +1,1757 @@
+[
+{
+"en": "unexpected format",
+"tr": "beklenmeyen biçim",
+"t": "예상하지 못한 형식이에요"
+},
+{
+"en": "could not read JSON: ",
+"tr": "JSON okunamadı: ",
+"t": "JSON을 읽을 수 없어요: "
+},
+{
+"en": "App path not found.",
+"tr": "Uygulama yolu bulunamadı.",
+"t": "앱 경로를 찾을 수 없어요."
+},
+{
+"en": " (file left untouched)",
+"tr": " (dosyaya dokunulmadı)",
+"t": " (파일은 변경되지 않았어요)"
+},
+{
+"en": "First paste the server's code or command into the box.",
+"tr": "Önce kutuya sunucunun kodunu ya da komutunu yapıştır.",
+"t": "먼저 서버의 코드 또는 명령을 입력란에 붙여넣으세요."
+},
+{
+"en": "You pasted a single server. Give it a name in the \"Name\" box below (for example: blender).",
+"tr": "Tek bir sunucu yapıştırdın. Aşağıdaki \"Ad\" kutusuna ona bir ad yaz (örneğin: blender).",
+"t": "서버 하나를 붙여넣었어요. 아래 \"이름\" 칸에 이름을 입력하세요 (예: blender)."
+},
+{
+"en": "The code you pasted could not be read (",
+"tr": "Yapıştırdığın kod okunamadı (",
+"t": "붙여넣은 코드를 읽을 수 없어요 ("
+},
+{
+"en": "). Copy the code from the server's install page in full and paste it again.",
+"tr": "). Sunucunun kurulum sayfasındaki kodu eksiksiz kopyalayıp yapıştır.",
+"t": "). 서버 설치 페이지에서 코드를 전부 복사해 다시 붙여넣으세요."
+},
+{
+"en": "You pasted a plain command. Give it a name in the \"Name\" box below.",
+"tr": "Düz komut yapıştırdın. Aşağıdaki \"Ad\" kutusuna ona bir ad yaz.",
+"t": "명령어를 붙여넣었어요. 아래 \"이름\" 칸에 이름을 입력하세요."
+},
+{
+"en": "The command could not be read.",
+"tr": "Komut okunamadı.",
+"t": "명령어를 읽을 수 없어요."
+},
+{
+"en": "The server name cannot be empty.",
+"tr": "Sunucunun adı boş olamaz.",
+"t": "서버 이름은 비워 둘 수 없어요."
+},
+{
+"en": "\" does not look like a server entry.",
+"tr": "\" bir sunucu ayarı gibi görünmüyor.",
+"t": "\" 은(는) 서버 항목으로 보이지 않아요."
+},
+{
+"en": "\" is reserved for the skill bridge; use another name.",
+"tr": "\" adı skill köprüsüne ayrılmış; başka bir ad kullan.",
+"t": "\" 은(는) 스킬 브리지용으로 예약되어 있으니 다른 이름을 사용해 주세요."
+},
+{
+"en": "\" is a remote (url-based) server. Claude's config file only supports servers that run on your computer (starting with \"command\"). Add remote servers from Claude's own Connectors section.",
+"tr": "\" uzak (url ile çalışan) bir sunucu. Claude'un ayar dosyası yalnızca bilgisayarda çalışan (\"command\" ile başlayan) sunucuları destekler. Uzak sunucuları Claude'un kendi Bağlayıcılar (Connectors) bölümünden ekle.",
+"t": "\" 은(는) 원격(URL 기반) 서버예요. Claude 설정 파일은 내 컴퓨터에서 실행되는 서버(\"command\"로 시작하는 항목)만 지원해요. 원격 서버는 Claude 자체의 \"커넥터\" 섹션에서 추가해 주세요."
+},
+{
+"en": "\" has no \"command\".",
+"tr": "\" için \"command\" bulunamadı.",
+"t": "\" 에 \"command\"가 없어요."
+},
+{
+"en": "No server was found in what you pasted.",
+"tr": "Yapıştırdığında hiç sunucu bulunamadı.",
+"t": "붙여넣은 내용에서 서버를 찾을 수 없어요."
+},
+{
+"en": "main Claude: ",
+"tr": "ana Claude: ",
+"t": "메인 Claude: "
+},
+{
+"en": "main Claude",
+"tr": "ana Claude",
+"t": "메인 Claude"
+},
+{
+"en": ", backup: ",
+"tr": ", yedek: ",
+"t": ", 백업: "
+},
+{
+"en": "Claude app not found. Pick Claude.exe on the Settings page.",
+"tr": "Claude uygulaması bulunamadı. Ayarlar sayfasından Claude.exe dosyasını seç.",
+"t": "Claude 앱을 찾을 수 없어요. 설정 페이지에서 Claude.exe를 선택해 주세요."
+},
+{
+"en": "Could not open profile (",
+"tr": "Profil açılamadı (",
+"t": "프로필을 열 수 없어요 ("
+},
+{
+"en": "New profile: main data folder not found, settings not copied (only the skill bridge is added).",
+"tr": "Yeni profil: ana veri klasörü bulunamadı, ayarlar kopyalanmadı (yalnızca skill köprüsü eklenir).",
+"t": "새 프로필: 메인 데이터 폴더를 찾을 수 없어 설정은 복사하지 않았어요 (스킬 브리지만 추가됨)."
+},
+{
+"en": "The profile could not be deleted completely. A file may still be in use; close the Claude windows and try again.\n",
+"tr": "Profil tamamen silinemedi. Bir dosya hâlâ kullanımda olabilir; Claude pencerelerini kapatıp tekrar dene.\n",
+"t": "프로필을 완전히 삭제하지 못했어요. 사용 중인 파일이 있을 수 있으니 Claude 창을 닫고 다시 시도해 주세요.\n"
+},
+{
+"en": "Sending is not set up in this build.",
+"tr": "Bu sürümde otomatik gönderim ayarlı değil.",
+"t": "이 빌드에서는 전송 기능이 설정되어 있지 않아요."
+},
+{
+"en": "Please describe the problem first.",
+"tr": "Lütfen önce sorunu yaz.",
+"t": "먼저 문제를 설명해 주세요."
+},
+{
+"en": "Please wait {0} seconds before sending another report.",
+"tr": "Başka bir rapor göndermeden önce {0} saniye bekle.",
+"t": "{0}초 후에 다시 보고서를 보내 주세요."
+},
+{
+"en": "The report service is busy. Please try again in a few minutes.",
+"tr": "Rapor servisi şu an yoğun. Birkaç dakika sonra tekrar dene.",
+"t": "보고서 서비스가 혼잡해요. 몇 분 후에 다시 시도해 주세요."
+},
+{
+"en": "The report could not be sent (server answered {0}).",
+"tr": "Rapor gönderilemedi (sunucu {0} yanıtı verdi).",
+"t": "보고서를 보내지 못했어요 (서버 응답: {0})."
+},
+{
+"en": "The report could not be sent: the connection timed out.",
+"tr": "Rapor gönderilemedi: bağlantı zaman aşımına uğradı.",
+"t": "보고서를 보내지 못했어요: 연결 시간이 초과됐어요."
+},
+{
+"en": "The report could not be sent: ",
+"tr": "Rapor gönderilemedi: ",
+"t": "보고서를 보내지 못했어요: "
+},
+{
+"en": "All profiles",
+"tr": "Tüm profiller",
+"t": "모든 프로필"
+},
+{
+"en": "No profile",
+"tr": "Hiçbir profil",
+"t": "프로필 없음"
+},
+{
+"en": "Profile ",
+"tr": "Profil ",
+"t": "프로필 "
+},
+{
+"en": "Profiles ",
+"tr": "Profiller ",
+"t": "프로필 "
+},
+{
+"en": "No SKILL.md found in the zip: ",
+"tr": "Zip içinde SKILL.md bulunamadı: ",
+"t": "zip 파일에 SKILL.md가 없어요: "
+},
+{
+"en": "Could not open the zip: ",
+"tr": "Zip açılamadı: ",
+"t": "zip 파일을 열 수 없어요: "
+},
+{
+"en": "No SKILL.md found in the folder.",
+"tr": "Klasörde SKILL.md bulunamadı.",
+"t": "폴더에 SKILL.md가 없어요."
+},
+{
+"en": "Main Claude data folder not found: only your MCP list and the skill bridge would be applied.",
+"tr": "Ana Claude veri klasörü bulunamadı: yalnızca MCP listen ve skill köprüsü uygulanır.",
+"t": "메인 Claude 데이터 폴더를 찾을 수 없어요. MCP 목록과 스킬 브리지만 적용돼요."
+},
+{
+"en": "Source (main Claude): ",
+"tr": "Kaynak (ana Claude): ",
+"t": "원본 (메인 Claude): "
+},
+{
+"en": "Open profiles that would be closed: ",
+"tr": "Kapatılacak açık profiller: ",
+"t": "닫힐 열린 프로필: "
+},
+{
+"en": " (reopened afterwards)",
+"tr": " (sonra yeniden açılır)",
+"t": " (이후 다시 열림)"
+},
+{
+"en": " (not reopened)",
+"tr": " (yeniden açılmaz)",
+"t": " (다시 열지 않음)"
+},
+{
+"en": "There are no profiles yet.",
+"tr": "Henüz profil yok.",
+"t": "아직 프로필이 없어요."
+},
+{
+"en": "MCP settings: the profile's config file cannot be read (",
+"tr": "MCP ayarları: profilin config dosyası okunamıyor (",
+"t": "MCP 설정: 프로필의 설정 파일을 읽을 수 없어요 ("
+},
+{
+"en": "), it would be left untouched.",
+"tr": "), dokunulmaz.",
+"t": "), 이 파일은 변경하지 않고 그대로 둬요."
+},
+{
+"en": "MCP servers from main Claude, added: ",
+"tr": "Ana Claude'dan eklenecek MCP sunucuları: ",
+"t": "메인 Claude의 MCP 서버 (추가됨): "
+},
+{
+"en": "MCP servers from main Claude, updated: ",
+"tr": "Ana Claude'dan güncellenecek MCP sunucuları: ",
+"t": "메인 Claude의 MCP 서버 (업데이트됨): "
+},
+{
+"en": "Other settings in claude_desktop_config.json that change: ",
+"tr": "claude_desktop_config.json içinde değişecek diğer ayarlar: ",
+"t": "claude_desktop_config.json에서 변경될 다른 설정: "
+},
+{
+"en": "Your MCP list, added: ",
+"tr": "MCP listenden eklenecek: ",
+"t": "내 MCP 목록 (추가됨): "
+},
+{
+"en": "Your MCP list, updated: ",
+"tr": "MCP listenden güncellenecek: ",
+"t": "내 MCP 목록 (업데이트됨): "
+},
+{
+"en": "Removed from this profile (not meant for it): ",
+"tr": "Bu profilden kaldırılacak (ona ait değil): ",
+"t": "이 프로필에서 제거됨 (이 프로필용이 아님): "
+},
+{
+"en": "Extensions: ",
+"tr": "Uzantılar: ",
+"t": "확장 기능: "
+},
+{
+"en": " new, ",
+"tr": " yeni, ",
+"t": " 개 추가, "
+},
+{
+"en": " changed, ",
+"tr": " değişen, ",
+"t": " 개 변경, "
+},
+{
+"en": " removed file(s)",
+"tr": " silinecek dosya",
+"t": " 개 파일 제거됨"
+},
+{
+"en": "General settings (",
+"tr": "Genel ayarlar (",
+"t": "일반 설정 ("
+},
+{
+"en": "): ",
+"tr": "): ",
+"t": "): "
+},
+{
+"en": " setting(s) change",
+"tr": " ayar değişir",
+"t": " 개 설정이 변경돼요"
+},
+{
+"en": "Skill bridge: would be added",
+"tr": "Skill köprüsü: eklenecek",
+"t": "스킬 브리지: 추가될 예정"
+},
+{
+"en": "Skill bridge: would be updated (new path or profile setting)",
+"tr": "Skill köprüsü: güncellenecek (yeni yol ya da profil ayarı)",
+"t": "스킬 브리지: 업데이트될 예정 (새 경로 또는 프로필 설정)"
+},
+{
+"en": "  (open)",
+"tr": "  (açık)",
+"t": "  (열려 있음)"
+},
+{
+"en": "No changes.",
+"tr": "Değişiklik yok.",
+"t": "변경 사항이 없어요."
+},
+{
+"en": "Nothing would change. (This was only a preview; nothing was done.)",
+"tr": "Hiçbir şey değişmez. (Bu yalnızca önizlemeydi, hiçbir şey yapılmadı.)",
+"t": "변경될 내용이 없어요. (미리 보기일 뿐이며 아무 작업도 하지 않았어요.)"
+},
+{
+"en": " profile(s) would change. (This was only a preview; nothing was done.)",
+"tr": " profil değişir. (Bu yalnızca önizlemeydi, hiçbir şey yapılmadı.)",
+"t": " 개 프로필이 변경될 예정이에요. (미리 보기일 뿐이며 아무 작업도 하지 않았어요.)"
+},
+{
+"en": "could not read main config: ",
+"tr": "ana config okunamadı: ",
+"t": "메인 설정을 읽을 수 없어요: "
+},
+{
+"en": "could not read profile config: ",
+"tr": "profil config okunamadı: ",
+"t": "프로필 설정을 읽을 수 없어요: "
+},
+{
+"en": "skipped (link): ",
+"tr": "atlandı (bağlantı): ",
+"t": "건너뜀 (링크): "
+},
+{
+"en": "copy error (",
+"tr": "kopyalama hatası (",
+"t": "복사 오류 ("
+},
+{
+"en": "robocopy error: ",
+"tr": "robocopy hatası: ",
+"t": "robocopy 오류: "
+},
+{
+"en": "folder copy error (",
+"tr": "klasör kopyalama hatası (",
+"t": "폴더 복사 오류 ("
+},
+{
+"en": "config merge error: ",
+"tr": "config birleştirme hatası: ",
+"t": "설정 병합 오류: "
+},
+{
+"en": "MCP settings merged (profile-specific servers kept).",
+"tr": "MCP ayarları birleştirildi (profile özel sunucular korundu).",
+"t": "MCP 설정을 병합했어요 (프로필 전용 서버는 유지)."
+},
+{
+"en": "MCP settings could not be merged: ",
+"tr": "MCP ayarları birleştirilemedi: ",
+"t": "MCP 설정을 병합하지 못했어요: "
+},
+{
+"en": "could not write MCP list (",
+"tr": "MCP listesi yazılamadı (",
+"t": "MCP 목록을 쓸 수 없어요 ("
+},
+{
+"en": "could not add skill bridge (",
+"tr": "skill köprüsü eklenemedi (",
+"t": "스킬 브리지를 추가할 수 없어요 ("
+},
+{
+"en": "Main Claude data folder not found: settings will not be copied, only the skill bridge will be applied.",
+"tr": "Ana Claude veri klasörü bulunamadı: ayarlar kopyalanmayacak, yalnızca skill köprüsü uygulanacak.",
+"t": "메인 Claude 데이터 폴더를 찾을 수 없어요. 설정은 복사하지 않고 스킬 브리지만 적용해요."
+},
+{
+"en": "Closing open profiles...",
+"tr": "Açık profiller kapatılıyor...",
+"t": "열린 프로필을 닫는 중..."
+},
+{
+"en": " updating...",
+"tr": " güncelleniyor...",
+"t": " 업데이트 중..."
+},
+{
+"en": "Skill bridge connected to main Claude.",
+"tr": "Ana Claude'a skill köprüsü bağlandı.",
+"t": "스킬 브리지를 메인 Claude에 연결했어요."
+},
+{
+"en": "Could not add the bridge to main Claude: ",
+"tr": "Ana Claude'a köprü eklenemedi: ",
+"t": "메인 Claude에 브리지를 추가하지 못했어요: "
+},
+{
+"en": "MCP list also applied to main Claude.",
+"tr": "MCP listesi ana Claude'a da uygulandı.",
+"t": "MCP 목록도 메인 Claude에 적용했어요."
+},
+{
+"en": "Could not write the MCP list to main Claude: ",
+"tr": "MCP listesi ana Claude'a yazılamadı: ",
+"t": "메인 Claude에 MCP 목록을 쓰지 못했어요: "
+},
+{
+"en": " reopened.",
+"tr": " yeniden açıldı.",
+"t": " 다시 열었어요."
+},
+{
+"en": " could not be opened: ",
+"tr": " açılamadı: ",
+"t": " 을(를) 열 수 없어요: "
+},
+{
+"en": " profile(s) updated.",
+"tr": " profil güncellendi.",
+"t": " 개 프로필을 업데이트했어요."
+},
+{
+"en": "Done: ",
+"tr": "Bitti: ",
+"t": "완료: "
+},
+{
+"en": "ERROR: ",
+"tr": "HATA: ",
+"t": "오류: "
+},
+{
+"en": "This release has no installer file.",
+"tr": "Bu sürümde kurulum dosyası yok.",
+"t": "이 릴리스에는 설치 파일이 없어요."
+},
+{
+"en": "The download address is not trusted.",
+"tr": "İndirme adresi güvenilir değil.",
+"t": "다운로드 주소를 신뢰할 수 없어요."
+},
+{
+"en": "The downloaded file looks incomplete.",
+"tr": "İndirilen dosya eksik görünüyor.",
+"t": "다운로드한 파일이 불완전한 것 같아요."
+},
+{
+"en": "An error occurred while starting the app:\n",
+"tr": "Uygulama başlatılırken hata oluştu:\n",
+"t": "앱을 시작하는 중 오류가 발생했어요:\n"
+},
+{
+"en": "\n\nDetails: ",
+"tr": "\n\nAyrıntı: ",
+"t": "\n\n세부 정보: "
+},
+{
+"en": "Could not open Claude",
+"tr": "Claude açılamadı",
+"t": "Claude를 열 수 없어요"
+},
+{
+"en": "Could not add the profile",
+"tr": "Profil eklenemedi",
+"t": "프로필을 추가할 수 없어요"
+},
+{
+"en": "Sync",
+"tr": "Senkronla",
+"t": "동기화"
+},
+{
+"en": " open Claude profile(s) will be closed, their settings refreshed and then reopened.\nContinue?",
+"tr": " Claude profili kapatılacak, ayarlar yenilenip tekrar açılacak.\nDevam edilsin mi?",
+"t": " 개의 열린 Claude 프로필을 닫고 설정을 새로 고친 뒤 다시 열어요.\n계속할까요?"
+},
+{
+"en": "Continue",
+"tr": "Devam",
+"t": "계속"
+},
+{
+"en": "Sync finished: ",
+"tr": "Senkron tamamlandı: ",
+"t": "동기화 완료: "
+},
+{
+"en": "Sync error: ",
+"tr": "Senkron hatası: ",
+"t": "동기화 오류: "
+},
+{
+"en": "There are no open Claude profiles.",
+"tr": "Açık Claude profili yok.",
+"t": "열려 있는 Claude 프로필이 없어요."
+},
+{
+"en": "Close all profiles",
+"tr": "Tüm profilleri kapat",
+"t": "모든 프로필 닫기"
+},
+{
+"en": " open Claude profile(s) will be closed. Unsaved text may be lost.",
+"tr": " açık Claude profili kapatılacak. Kaydedilmemiş yazılar kaybolabilir.",
+"t": " 개의 열린 Claude 프로필이 닫혀요. 저장하지 않은 내용은 사라질 수 있어요."
+},
+{
+"en": "Close",
+"tr": "Kapat",
+"t": "닫기"
+},
+{
+"en": "Could not change the startup setting",
+"tr": "Başlangıç ayarı değiştirilemedi",
+"t": "시작 프로그램 설정을 변경할 수 없어요"
+},
+{
+"en": "Update available: ",
+"tr": "Güncelleme var: ",
+"t": "업데이트 있음: "
+},
+{
+"en": ". Open the app to install it.",
+"tr": ". Kurmak için uygulamayı aç.",
+"t": ". 앱을 열어 설치해 주세요."
+},
+{
+"en": "Update",
+"tr": "Güncelle",
+"t": "업데이트"
+},
+{
+"en": "Version ",
+"tr": "Sürüm ",
+"t": "버전 "
+},
+{
+"en": " will be downloaded and installed, then the app restarts.\n\nOpen Claude windows stay open, but you may need to reopen them so the skill bridge reconnects.",
+"tr": " indirilip kurulacak, sonra uygulama yeniden başlayacak.\n\nAçık Claude pencereleri kapanmaz; ancak skill köprüsünün yeniden bağlanması için pencereleri yeniden açman gerekebilir.",
+"t": " 을(를) 다운로드하고 설치한 뒤 앱을 다시 시작해요.\n\n열려 있는 Claude 창은 그대로 열려 있지만, 스킬 브리지가 다시 연결되도록 다시 열어야 할 수도 있어요."
+},
+{
+"en": "Update now",
+"tr": "Şimdi güncelle",
+"t": "지금 업데이트"
+},
+{
+"en": "Update failed",
+"tr": "Güncelleme başarısız",
+"t": "업데이트 실패"
+},
+{
+"en": "Update",
+"tr": "Güncelleme",
+"t": "업데이트"
+},
+{
+"en": "The update did not finish. The app closes now: start it again and retry; if it keeps failing, download the newest Setup from the GitHub releases page.",
+"tr": "Güncelleme tamamlanmadı. Uygulama şimdi kapanacak: yeniden aç ve tekrar dene; yine olmazsa GitHub sürümler sayfasından en yeni Setup dosyasını indir.",
+"t": "업데이트가 완료되지 않았어요. 앱을 지금 닫을게요. 다시 실행해서 재시도해 주세요. 계속 실패하면 GitHub 릴리스 페이지에서 최신 설치 파일(Setup)을 다운로드해 주세요."
+},
+{
+"en": "Yes",
+"tr": "Evet",
+"t": "예"
+},
+{
+"en": "Cancel",
+"tr": "Vazgeç",
+"t": "취소"
+},
+{
+"en": "OK",
+"tr": "Tamam",
+"t": "확인"
+},
+{
+"en": "Report a problem",
+"tr": "Sorun bildir",
+"t": "문제 신고"
+},
+{
+"en": "Tell us what went wrong. The app adds a diagnostics report by itself and sends both to the developer.",
+"tr": "Neyin yanlış gittiğini yaz. Uygulama tanı raporunu kendisi ekler ve ikisini birlikte geliştiriciye gönderir.",
+"t": "무슨 문제가 있었는지 알려 주세요. 앱이 진단 보고서를 자동으로 추가해서 두 가지를 모두 개발자에게 보내요."
+},
+{
+"en": "Tell us what went wrong. The report is copied to your clipboard and GitHub's bug page opens, where you paste it.",
+"tr": "Neyin yanlış gittiğini yaz. Rapor panoya kopyalanır ve GitHub'ın hata sayfası açılır; orada yapıştırırsın.",
+"t": "무슨 문제가 있었는지 알려 주세요. 보고서가 클립보드에 복사되고 GitHub 버그 페이지가 열리면 거기에 붙여넣어 주세요."
+},
+{
+"en": "The report has paths and setting names only. Your Windows user name is hidden. No accounts, no chats.",
+"tr": "Raporda yalnızca yollar ve ayar adları var. Windows kullanıcı adın gizlenir. Hesap ya da sohbet yok.",
+"t": "보고서에는 경로와 설정 이름만 들어가요. Windows 사용자 이름은 가려져요. 계정이나 채팅 내용은 없어요."
+},
+{
+"en": "Send",
+"tr": "Gönder",
+"t": "보내기"
+},
+{
+"en": "Save",
+"tr": "Kaydet",
+"t": "저장"
+},
+{
+"en": "Claude Profiles",
+"tr": "Claude Profilleri",
+"t": "Claude Profiles"
+},
+{
+"en": "Profiles",
+"tr": "Profiller",
+"t": "프로필"
+},
+{
+"en": "Skill library",
+"tr": "Skill kütüphanesi",
+"t": "스킬 라이브러리"
+},
+{
+"en": "MCP servers",
+"tr": "MCP sunucuları",
+"t": "MCP 서버"
+},
+{
+"en": "Sync",
+"tr": "Senkron",
+"t": "동기화"
+},
+{
+"en": "Settings",
+"tr": "Ayarlar",
+"t": "설정"
+},
+{
+"en": "Diagnostics",
+"tr": "Tanı",
+"t": "진단"
+},
+{
+"en": "Profiles",
+"tr": "Profilleri",
+"t": "프로필"
+},
+{
+"en": "The app keeps running in the taskbar. To quit completely, right-click the tray icon and choose Exit.",
+"tr": "Uygulama görev çubuğunda çalışmaya devam ediyor. Tamamen kapatmak için simgeye sağ tıklayıp Çıkış'ı seç.",
+"t": "앱은 작업 표시줄에서 계속 실행돼요. 완전히 종료하려면 트레이 아이콘을 마우스 오른쪽 버튼으로 클릭하고 \"종료\"를 선택하세요."
+},
+{
+"en": "If something doesn't work, copy the report and attach it to your bug report; it shows what went wrong in one go.",
+"tr": "Bir şey çalışmazsa raporu kopyalayıp bana gönder; tek seferde neyin yanlış gittiğini görebilirim.",
+"t": "문제가 생기면 보고서를 복사해서 버그 신고에 첨부해 주세요. 무엇이 잘못됐는지 한 번에 보여줘요."
+},
+{
+"en": "Refresh report",
+"tr": "Raporu yenile",
+"t": "보고서 새로 고침"
+},
+{
+"en": "Copy",
+"tr": "Kopyala",
+"t": "복사"
+},
+{
+"en": "Open log folder",
+"tr": "Log klasörünü aç",
+"t": "로그 폴더 열기"
+},
+{
+"en": "Describe the problem and send it to the developer together with the diagnostics report.",
+"tr": "Sorunu yaz; tanı raporuyla birlikte geliştiriciye gönderilsin.",
+"t": "문제를 설명하고 진단 보고서와 함께 개발자에게 보내 주세요."
+},
+{
+"en": "Preparing report…",
+"tr": "Rapor hazırlanıyor…",
+"t": "보고서를 준비하는 중…"
+},
+{
+"en": "The report only contains paths, folder names and setting key names; no account, session or chat information.",
+"tr": "Rapor yalnızca yolları, klasör adlarını ve ayar anahtar adlarını içerir; hesap, oturum veya sohbet bilgisi içermez.",
+"t": "보고서에는 경로, 폴더 이름, 설정 키 이름만 들어가요. 계정, 세션, 채팅 정보는 포함되지 않아요."
+},
+{
+"en": "Could not create the report: ",
+"tr": "Rapor oluşturulamadı: ",
+"t": "보고서를 만들 수 없어요: "
+},
+{
+"en": "Sending…",
+"tr": "Gönderiliyor…",
+"t": "보내는 중…"
+},
+{
+"en": "Report sent",
+"tr": "Rapor gönderildi",
+"t": "보고서를 보냈어요"
+},
+{
+"en": "Thank you! Your report was sent to the developer.",
+"tr": "Teşekkürler! Raporun geliştiriciye gönderildi.",
+"t": "감사합니다! 보고서를 개발자에게 보냈어요."
+},
+{
+"en": "Could not send",
+"tr": "Gönderilemedi",
+"t": "보내지 못했어요"
+},
+{
+"en": "\n\nYou can send it through GitHub instead: the report is copied to your clipboard and GitHub's bug page opens. Open GitHub?",
+"tr": "\n\nBunun yerine GitHub üzerinden gönderebilirsin: rapor panoya kopyalanır ve GitHub'ın hata sayfası açılır. GitHub açılsın mı?",
+"t": "\n\n대신 GitHub로 보낼 수 있어요. 보고서가 클립보드에 복사되고 GitHub 버그 페이지가 열려요. GitHub를 열까요?"
+},
+{
+"en": "Open GitHub",
+"tr": "GitHub'ı aç",
+"t": "GitHub 열기"
+},
+{
+"en": "Could not copy: ",
+"tr": "Kopyalanamadı: ",
+"t": "복사할 수 없어요: "
+},
+{
+"en": "Could not open the browser: ",
+"tr": "Tarayıcı açılamadı: ",
+"t": "브라우저를 열 수 없어요: "
+},
+{
+"en": "GitHub page opened.",
+"tr": "GitHub sayfası açıldı.",
+"t": "GitHub 페이지를 열었어요."
+},
+{
+"en": "Report copied. Paste it into the GitHub page.",
+"tr": "Rapor kopyalandı. GitHub sayfasına yapıştır.",
+"t": "보고서를 복사했어요. GitHub 페이지에 붙여넣어 주세요."
+},
+{
+"en": "Copied to the clipboard.",
+"tr": "Panoya kopyalandı.",
+"t": "클립보드에 복사했어요."
+},
+{
+"en": "Add servers once; use them in all your Claude accounts (profiles).",
+"tr": "Buraya bir kez ekle; tüm Claude hesaplarında (profillerde) kullanılsın.",
+"t": "서버는 한 번만 추가하면 모든 Claude 계정(프로필)에서 사용할 수 있어요."
+},
+{
+"en": "Add a new server",
+"tr": "Yeni sunucu ekle",
+"t": "새 서버 추가"
+},
+{
+"en": "An MCP server's install page usually gives code like the example below. Copy it as is and paste it into the box. ",
+"tr": "Bir MCP sunucusunun kurulum sayfasında genellikle aşağıdakine benzer bir kod verilir. Onu olduğu gibi kopyalayıp kutuya yapıştır. ",
+"t": "MCP 서버 설치 페이지에는 보통 아래 예시와 같은 코드가 있어요. 그대로 복사해서 입력란에 붙여넣으세요. "
+},
+{
+"en": "A single-line command also works (for example: npx -y @playwright/mcp).",
+"tr": "Tek satırlık bir komut da olur (örneğin: npx -y @playwright/mcp).",
+"t": "한 줄짜리 명령어도 사용할 수 있어요 (예: npx -y @playwright/mcp)."
+},
+{
+"en": "Name (only needed if you pasted a single command or a single server):",
+"tr": "Ad (yalnızca tek komut ya da tek sunucu yapıştırdıysan gerekli):",
+"t": "이름 (단일 명령어 또는 단일 서버를 붙여넣은 경우에만 필요):"
+},
+{
+"en": "Add and apply to all profiles",
+"tr": "Ekle ve tüm profillere uygula",
+"t": "추가하고 모든 프로필에 적용"
+},
+{
+"en": " server(s) added (",
+"tr": " sunucu eklendi (",
+"t": " 개 서버 추가됨 ("
+},
+{
+"en": "Import from existing settings",
+"tr": "Mevcut ayarlardan içe aktar",
+"t": "기존 설정에서 가져오기"
+},
+{
+"en": "Apply to all profiles now",
+"tr": "Şimdi tüm profillere uygula",
+"t": "지금 모든 프로필에 적용"
+},
+{
+"en": "Main Claude will no longer be written to. (Anything written earlier stays in place.)",
+"tr": "Artık ana Claude'a yazılmayacak. (Daha önce yazılanlar yerinde kalır.)",
+"t": "이후로는 메인 Claude에 더 이상 쓰지 않아요. (이전에 쓴 내용은 그대로 남아 있어요.)"
+},
+{
+"en": "Also apply to main Claude",
+"tr": "Ana Claude'a da uygula",
+"t": "메인 Claude에도 적용"
+},
+{
+"en": "Also write the servers in the list to the main Claude app's config file, in addition to the profiles.",
+"tr": "Listedeki sunucular profillere ek olarak ana Claude uygulamasının ayar dosyasına da yazılsın.",
+"t": "프로필과 함께, 목록의 서버를 메인 Claude 앱의 설정 파일에도 써요."
+},
+{
+"en": "No server that is not already in the list was found in main Claude, the profiles, or their backup files.",
+"tr": "Ana Claude'da, profillerde ve yedek dosyalarında listede olmayan bir sunucu bulunamadı.",
+"t": "메인 Claude, 프로필 또는 백업 파일에서 목록에 없는 서버를 찾지 못했어요."
+},
+{
+"en": "Places checked:",
+"tr": "Bakılan yerler:",
+"t": "확인한 위치:"
+},
+{
+"en": "  (folder missing)",
+"tr": "  (klasör yok)",
+"t": "  (폴더 없음)"
+},
+{
+"en": "No new servers found",
+"tr": "Yeni sunucu bulunamadı",
+"t": "새 서버를 찾지 못했어요"
+},
+{
+"en": " server(s) found",
+"tr": " sunucu bulundu",
+"t": " 개 서버를 찾았어요"
+},
+{
+"en": "\nAdd them all to the list and write them to all profiles? You can delete any you don't want from the list afterwards.",
+"tr": "\nHepsi listeye eklenip tüm profillere yazılsın mı? Beğenmediğini sonra listeden silebilirsin.",
+"t": "\n모두 목록에 추가하고 모든 프로필에 쓸까요? 나중에 원하지 않는 서버는 목록에서 삭제할 수 있어요."
+},
+{
+"en": "Add",
+"tr": "Ekle",
+"t": "추가"
+},
+{
+"en": " server(s) added to the list",
+"tr": " sunucu listeye alındı",
+"t": " 개 서버를 목록에 추가"
+},
+{
+"en": "The list has no servers. Add or import one first.",
+"tr": "Listede sunucu yok. Önce bir sunucu ekle ya da içe aktar.",
+"t": "목록에 서버가 없어요. 먼저 추가하거나 가져와 주세요."
+},
+{
+"en": "Written to all profiles",
+"tr": "Tüm profillere yazıldı",
+"t": "모든 프로필에 기록했어요"
+},
+{
+"en": " and written to all profiles",
+"tr": " ve tüm profillere yazıldı",
+"t": " 하고 모든 프로필에도 기록했어요"
+},
+{
+"en": ". Close Claude windows and reopen them.",
+"tr": ". Claude pencerelerini kapatıp yeniden aç.",
+"t": ". Claude 창을 닫고 다시 열어 주세요."
+},
+{
+"en": "Could not write to some profiles",
+"tr": "Bazı profillere yazılamadı",
+"t": "일부 프로필에 기록하지 못했어요"
+},
+{
+"en": ", but could not write to some profiles",
+"tr": ", ama bazı profillere yazılamadı",
+"t": ", 하지만 일부 프로필에는 기록하지 못했어요"
+},
+{
+"en": "No servers yet",
+"tr": "Henüz sunucu yok",
+"t": "아직 서버가 없어요"
+},
+{
+"en": "Paste a server's code above, or use \"Import from existing settings\" to bring in the ones already set up in Claude.",
+"tr": "Yukarıya bir sunucunun kodunu yapıştır ya da \"Mevcut ayarlardan içe aktar\" ile Claude'da zaten kurulu olanları buraya al.",
+"t": "위에 서버 코드를 붙여넣거나, \"기존 설정에서 가져오기\"를 사용해서 Claude에 이미 설정된 서버를 가져오세요."
+},
+{
+"en": "Selection saved",
+"tr": "Seçim kaydedildi",
+"t": "선택 항목을 저장했어요"
+},
+{
+"en": "Edit (moves the entry into the box above)",
+"tr": "Düzenle (ayarı yukarıdaki kutuya getirir)",
+"t": "편집 (항목을 위 입력란으로 옮김)"
+},
+{
+"en": "Delete server",
+"tr": "Sunucuyu sil",
+"t": "서버 삭제"
+},
+{
+"en": "\" moved into the box above. Edit it and press \"Add and apply to all profiles\" again; a server with the same name is overwritten.",
+"tr": "\" yukarıdaki kutuya getirildi. Düzenleyip tekrar \"Ekle ve tüm profillere uygula\"ya bas; aynı adlı sunucunun üzerine yazılır.",
+"t": "\" 항목을 위 입력란으로 옮겼어요. 수정한 뒤 \"추가하고 모든 프로필에 적용\"을 다시 누르세요. 같은 이름의 서버는 덮어써요."
+},
+{
+"en": "\" will be removed from the list and from every profile's settings. If main Claude has it too, the next sync adds it back to the profiles.",
+"tr": "\" listeden silinecek ve tüm profillerin ayarından kaldırılacak. Ana Claude'da da varsa, bir sonraki senkronda profillere yeniden eklenir.",
+"t": "\" 항목을 목록과 모든 프로필 설정에서 제거해요. 메인 Claude에도 있으면 다음 동기화 때 프로필에 다시 추가돼요."
+},
+{
+"en": "Delete",
+"tr": "Sil",
+"t": "삭제"
+},
+{
+"en": "\" deleted. Close Claude windows and reopen them.",
+"tr": "\" silindi. Claude pencerelerini kapatıp yeniden aç.",
+"t": "\" 항목을 삭제했어요. Claude 창을 닫고 다시 열어 주세요."
+},
+{
+"en": "Could not remove from some profiles: ",
+"tr": "Bazı profillerden kaldırılamadı: ",
+"t": "일부 프로필에서 제거하지 못했어요: "
+},
+{
+"en": "Each account runs in its own window, independent of the others. Click a card to open the account.",
+"tr": "Her hesap kendi penceresinde, birbirinden bağımsız çalışır. Karta tıkla, hesap açılsın.",
+"t": "각 계정은 저마다 독립된 창에서 실행돼요. 카드를 클릭하면 계정이 열려요."
+},
+{
+"en": "Claude app not found",
+"tr": "Claude uygulaması bulunamadı",
+"t": "Claude 앱을 찾을 수 없어요"
+},
+{
+"en": "If the Claude desktop app isn't installed, install it first. If it is, you can pick claude.exe manually on the Settings page.",
+"tr": "Claude masaüstü uygulaması kurulu değilse önce onu kur. Kuruluysa Ayarlar sayfasından Claude.exe dosyasını elle seçebilirsin.",
+"t": "Claude 데스크톱 앱이 설치되어 있지 않으면 먼저 설치해 주세요. 이미 설치되어 있다면 설정 페이지에서 claude.exe를 직접 선택할 수 있어요."
+},
+{
+"en": " profile(s) · ",
+"tr": " profil · ",
+"t": " 개 프로필 · "
+},
+{
+"en": " open",
+"tr": " açık",
+"t": " 개 열림"
+},
+{
+"en": "Add account",
+"tr": "Yeni hesap ekle",
+"t": "계정 추가"
+},
+{
+"en": "Close all",
+"tr": "Tümünü kapat",
+"t": "모두 닫기"
+},
+{
+"en": "No profiles yet",
+"tr": "Henüz profil yok",
+"t": "아직 프로필이 없어요"
+},
+{
+"en": "Use \"Add account\" to create the first profile. Claude opens in a new window and you sign in to your account there. Settings and the skill bridge from main Claude are applied automatically.",
+"tr": "\"Yeni hesap ekle\" ile ilk profili oluştur. Claude yeni bir pencerede açılır; oradan hesabına giriş yaparsın. Ana Claude'daki ayarlar ve skill köprüsü otomatik uygulanır.",
+"t": "\"계정 추가\"를 눌러 첫 프로필을 만드세요. Claude가 새 창에서 열리면 거기서 계정에 로그인하면 돼요. 메인 Claude의 설정과 스킬 브리지는 자동으로 적용돼요."
+},
+{
+"en": "Open",
+"tr": "Açık",
+"t": "열림"
+},
+{
+"en": "Closed · ",
+"tr": "Kapalı · ",
+"t": "닫힘 · "
+},
+{
+"en": "Not opened yet",
+"tr": "Henüz açılmadı",
+"t": "아직 열지 않았어요"
+},
+{
+"en": "Remove profile",
+"tr": "Profili kaldır",
+"t": "프로필 제거"
+},
+{
+"en": "Rename",
+"tr": "Adını değiştir",
+"t": "이름 바꾸기"
+},
+{
+"en": "Choose a color",
+"tr": "Renk seç",
+"t": "색 선택"
+},
+{
+"en": "Bring to front",
+"tr": "Öne getir",
+"t": "앞으로 가져오기"
+},
+{
+"en": "Open",
+"tr": "Aç",
+"t": "열기"
+},
+{
+"en": "Default",
+"tr": "Varsayılan",
+"t": "기본"
+},
+{
+"en": "Rename",
+"tr": "Adı değiştir",
+"t": "이름 바꾸기"
+},
+{
+"en": "Give this account a name that is easy to tell apart (if left empty it becomes \"Claude ",
+"tr": "Bu hesaba kolay ayırt edebileceğin bir ad ver (boş bırakırsan \"Claude ",
+"t": "이 계정을 쉽게 구분할 수 있는 이름으로 지정해 주세요 (비워 두면 \"Claude "
+},
+{
+"en": "\").",
+"tr": "\" olur).",
+"t": "\")로 지정돼요."
+},
+{
+"en": " profile will be deleted.\nThe sign-in, settings and local data in this profile are permanently lost. Main Claude is not affected.",
+"tr": " profili silinecek.\nBu profildeki oturum, ayar ve yerel veriler kalıcı olarak kaybolur. Ana Claude etkilenmez.",
+"t": " 프로필이 삭제돼요.\n이 프로필의 로그인 정보, 설정, 로컬 데이터는 영구적으로 사라져요. 메인 Claude에는 영향이 없어요."
+},
+{
+"en": "\n\nThis profile is currently open and will be closed first.",
+"tr": "\n\nBu profil şu an açık, önce kapatılacak.",
+"t": "\n\n이 프로필은 지금 열려 있어서 먼저 닫을게요."
+},
+{
+"en": "Remove",
+"tr": "Kaldır",
+"t": "삭제"
+},
+{
+"en": "Could not delete the profile",
+"tr": "Profil silinemedi",
+"t": "프로필을 삭제할 수 없어요"
+},
+{
+"en": "Folders, Claude location and startup behavior.",
+"tr": "Klasörler, Claude konumu ve başlangıç davranışı.",
+"t": "폴더, Claude 위치, 시작 동작."
+},
+{
+"en": "Language",
+"tr": "Dil",
+"t": "언어"
+},
+{
+"en": "Starts as the language you picked in the setup. The app restarts to apply a change.",
+"tr": "Kurulumda seçtiğin dille başlar. Değişiklik için uygulama yeniden başlar.",
+"t": "설치할 때 고른 언어로 시작해요. 변경 사항을 적용하려면 앱이 다시 시작돼요."
+},
+{
+"en": "Profile folder",
+"tr": "Profil klasörü",
+"t": "프로필 폴더"
+},
+{
+"en": "Change…",
+"tr": "Değiştir…",
+"t": "변경…"
+},
+{
+"en": "Claude app",
+"tr": "Claude uygulaması",
+"t": "Claude 앱"
+},
+{
+"en": "Not found",
+"tr": "Bulunamadı",
+"t": "찾을 수 없음"
+},
+{
+"en": "   (chosen manually)",
+"tr": "   (elle seçildi)",
+"t": "   (직접 선택)"
+},
+{
+"en": "   (automatic)",
+"tr": "   (otomatik)",
+"t": "   (자동)"
+},
+{
+"en": "Browse…",
+"tr": "Seç…",
+"t": "찾아보기…"
+},
+{
+"en": "Find automatically",
+"tr": "Otomatik bul",
+"t": "자동으로 찾기"
+},
+{
+"en": "Start with Windows",
+"tr": "Windows ile başlat",
+"t": "Windows 시작 시 실행"
+},
+{
+"en": "The app starts in the background (system tray) when the computer turns on. It shows up in Task Manager > Startup apps.",
+"tr": "Bilgisayar açılınca uygulama arka planda (görev çubuğunda) başlar. Görev Yöneticisi > Başlangıç uygulamaları listesinde görünür.",
+"t": "컴퓨터를 켜면 앱이 백그라운드(시스템 트레이)에서 시작돼요. 작업 관리자 > 시작 앱에 표시돼요."
+},
+{
+"en": "Old launcher found",
+"tr": "Eski PowerShell başlatıcısı bulundu",
+"t": "이전 런처를 찾았어요"
+},
+{
+"en": "An old launcher shortcut (\"ClaudeBaslatici\") is still in your Startup folder. If both run, you will see two tray icons.",
+"tr": "Başlangıç klasöründe eski \"ClaudeBaslatici\" kısayolu duruyor. İkisi birden çalışırsa görev çubuğunda iki simge görürsün.",
+"t": "이전 런처 바로 가기(\"ClaudeBaslatici\")가 아직 시작 프로그램 폴더에 있어요. 둘 다 실행되면 트레이 아이콘이 두 개 보일 거예요."
+},
+{
+"en": "Remove shortcut",
+"tr": "Kısayolu kaldır",
+"t": "바로 가기 제거"
+},
+{
+"en": "Choose MCP servers and skills per profile",
+"tr": "MCP sunucularını ve skill'leri profil profil seç",
+"t": "프로필별로 MCP 서버와 스킬 선택"
+},
+{
+"en": "Off: every MCP server and skill is available in all profiles. On: each one on the MCP servers and Skill library pages gets a \"Profiles\" chip so you can pick where it is used. Your picks are remembered when you turn this off.",
+"tr": "Kapalı: tüm MCP sunucuları ve skill'ler bütün profillerde kullanılır. Açık: MCP sunucuları ve Skill kütüphanesi sayfalarındaki her öğede bir \"Profiller\" etiketi çıkar; nerede kullanılacağını seçersin. Kapatırsan seçimlerin hatırlanır.",
+"t": "끔: 모든 MCP 서버와 스킬을 모든 프로필에서 쓸 수 있어요. 켬: MCP 서버와 스킬 라이브러리 페이지의 각 항목에 \"프로필\" 칩이 붙어서 사용할 프로필을 고를 수 있어요. 끄면 선택 내용은 기억돼요."
+},
+{
+"en": "red:",
+"tr": "kırmızı:",
+"t": "빨간색:"
+},
+{
+"en": "min   orange:",
+"tr": "dk   turuncu:",
+"t": "분   주황색:"
+},
+{
+"en": "min",
+"tr": "dk",
+"t": "분"
+},
+{
+"en": "Last-used indicator",
+"tr": "Son kullanım göstergesi",
+"t": "최근 사용 표시"
+},
+{
+"en": "The dot on a closed profile: red for the first while, then orange, then it disappears.",
+"tr": "Kapanan profilin köşesindeki nokta: ilk süre kırmızı, sonra turuncu, ardından kaybolur.",
+"t": "닫힌 프로필의 점: 처음에는 잠시 빨간색, 그다음 주황색으로 바뀌고, 이후 사라져요."
+},
+{
+"en": "Settings and log folder: ",
+"tr": "Ayar ve log klasörü: ",
+"t": "설정 및 로그 폴더: "
+},
+{
+"en": "Open folder",
+"tr": "Klasörü aç",
+"t": "폴더 열기"
+},
+{
+"en": "Done. Open the MCP servers or Skill library page: every item now has a \"Profiles\" chip. By default everything stays on for all profiles until you change it.\n\nClose Claude windows and reopen them to apply.",
+"tr": "Tamam. MCP sunucuları ya da Skill kütüphanesi sayfasını aç: her öğede artık bir \"Profiller\" etiketi var. Sen değiştirene kadar her şey tüm profillerde açık kalır.\n\nUygulamak için Claude pencerelerini kapatıp yeniden aç.",
+"t": "완료됐어요. MCP 서버 또는 스킬 라이브러리 페이지를 열면 모든 항목에 \"프로필\" 칩이 보여요. 기본적으로는 바꾸기 전까지 모든 프로필에서 항목이 켜져 있어요.\n\n적용하려면 Claude 창을 닫고 다시 열어 주세요."
+},
+{
+"en": "Done. Every MCP server and skill is available in all profiles again. Your earlier picks are remembered if you turn this back on.\n\nClose Claude windows and reopen them to apply.",
+"tr": "Tamam. Tüm MCP sunucuları ve skill'ler yine bütün profillerde kullanılabilir. Tekrar açarsan önceki seçimlerin hatırlanır.\n\nUygulamak için Claude pencerelerini kapatıp yeniden aç.",
+"t": "완료됐어요. 모든 MCP 서버와 스킬을 다시 모든 프로필에서 쓸 수 있어요. 이 기능을 다시 켜면 이전 선택 내용이 기억돼 있어요.\n\n적용하려면 Claude 창을 닫고 다시 열어 주세요."
+},
+{
+"en": "Could not update some profiles: ",
+"tr": "Bazı profiller güncellenemedi: ",
+"t": "일부 프로필을 업데이트하지 못했어요: "
+},
+{
+"en": "Per-profile choice",
+"tr": "Profil bazlı seçim",
+"t": "프로필별 선택"
+},
+{
+"en": "Change language",
+"tr": "Dili değiştir",
+"t": "언어 변경"
+},
+{
+"en": "The app will restart now to apply the new language. Open Claude windows are not closed.",
+"tr": "Yeni dilin uygulanması için uygulama şimdi yeniden başlayacak. Açık Claude pencereleri kapatılmaz.",
+"t": "새 언어를 적용하려고 앱을 지금 다시 시작할게요. 열려 있는 Claude 창은 닫히지 않아요."
+},
+{
+"en": "Restart",
+"tr": "Yeniden başlat",
+"t": "다시 시작"
+},
+{
+"en": "Choose the folder to keep your profiles in",
+"tr": "Profillerin tutulacağı klasörü seç",
+"t": "프로필을 보관할 폴더 선택"
+},
+{
+"en": "Change profile folder",
+"tr": "Profil klasörünü değiştir",
+"t": "프로필 폴더 변경"
+},
+{
+"en": "Existing profiles are NOT moved; you start empty in the new folder. The old profiles stay in the old folder, and you can switch back at any time.\n\nI recommend closing open Claude windows first.\n\nNew folder:\n",
+"tr": "Mevcut profiller yeni klasöre TAŞINMAZ; yeni klasörde boş başlarsın. Eski profiller eski klasörde durur, istersen ayarı geri alıp onlara dönebilirsin.\n\nAçık Claude pencerelerini önce kapatmanı öneririm.\n\nYeni klasör:\n",
+"t": "기존 프로필은 옮겨지지 않아요. 새 폴더는 빈 상태로 시작해요. 이전 프로필은 이전 폴더에 그대로 남아 있고, 언제든 되돌릴 수 있어요.\n\n먼저 열려 있는 Claude 창을 닫는 것을 권장해요.\n\n새 폴더:\n"
+},
+{
+"en": "Change",
+"tr": "Değiştir",
+"t": "변경"
+},
+{
+"en": "Claude (claude.exe)|*.exe|All files (*.*)|*.*",
+"tr": "Claude (claude.exe)|*.exe|Tüm dosyalar (*.*)|*.*",
+"t": "Claude (claude.exe)|*.exe|모든 파일 (*.*)|*.*"
+},
+{
+"en": "Select claude.exe",
+"tr": "Claude.exe dosyasını seç",
+"t": "claude.exe 선택"
+},
+{
+"en": "Claude not found",
+"tr": "Claude bulunamadı",
+"t": "Claude를 찾을 수 없어요"
+},
+{
+"en": "The Claude desktop app could not be found automatically. Use \"Browse…\" to point to claude.exe manually.",
+"tr": "Claude masaüstü uygulaması otomatik bulunamadı. \"Seç…\" ile claude.exe dosyasını elle göster.",
+"t": "Claude 데스크톱 앱을 자동으로 찾을 수 없어요. \"찾아보기…\"를 사용해서 claude.exe를 직접 지정해 주세요."
+},
+{
+"en": "Could not remove",
+"tr": "Kaldırılamadı",
+"t": "제거할 수 없어요"
+},
+{
+"en": "Add skill zips here once; they become available in all your Claude accounts.",
+"tr": "Skill zip'lerini buraya bir kez ekle; tüm Claude hesaplarında kullanılabilsin.",
+"t": "스킬 zip 파일은 여기에 한 번만 추가하면 모든 Claude 계정에서 사용할 수 있어요."
+},
+{
+"en": "The library is empty",
+"tr": "Kütüphane boş",
+"t": "라이브러리가 비어 있어요"
+},
+{
+"en": "Drag a skill zip onto this window, or use the \"Add zip\" button above. The zip must contain a folder with a SKILL.md.",
+"tr": "Bir skill zip dosyasını bu pencereye sürükleyip bırak, ya da yukarıdaki \"Zip ekle\" düğmesini kullan. Zip'in içinde SKILL.md olan bir klasör bulunmalı.",
+"t": "스킬 zip 파일을 이 창에 끌어다 놓거나, 위의 \"zip 추가\" 버튼을 사용하세요. zip 파일에는 SKILL.md가 있는 폴더가 있어야 해요."
+},
+{
+"en": "Bridge is off: skills are not offered to Claude.",
+"tr": "Köprü kapalı: skill'ler Claude'a sunulmuyor.",
+"t": "브리지가 꺼져 있어요. 스킬이 Claude에 제공되지 않아요."
+},
+{
+"en": "No profiles yet. The bridge connects automatically when a profile is added.",
+"tr": "Henüz profil yok. Profil eklendiğinde köprü otomatik bağlanır.",
+"t": "아직 프로필이 없어요. 프로필을 추가하면 브리지가 자동으로 연결돼요."
+},
+{
+"en": "Bridge connected to all ",
+"tr": "Köprü ",
+"t": "브리지가 모든 "
+},
+{
+"en": " profile(s).",
+"tr": " profilin hepsine bağlı.",
+"t": " 개 프로필에 연결됐어요."
+},
+{
+"en": "Bridge connected to ",
+"tr": "Köprü ",
+"t": "브리지가 "
+},
+{
+"en": " profile(s). Use \"Connect to all profiles\" to finish.",
+"tr": " profile bağlı. \"Tüm profillere bağla\" ile tamamla.",
+"t": " 개 프로필에 연결됐어요. \"모든 프로필에 연결\"을 눌러 완료하세요."
+},
+{
+"en": "How it works: this app adds a small tool called \"claude-skills\" to each profile's Claude. When a skill fits the task, Claude reads it through this tool and follows it. ",
+"tr": "Nasıl çalışır: bu uygulama her profilin Claude'una \"claude-skills\" adlı küçük bir araç ekler. Claude, görevine uyan bir skill olduğunda bu araçtan skill'i okuyup uygular. ",
+"t": "작동 방식: 이 앱은 각 프로필의 Claude에 \"claude-skills\"라는 작은 도구를 추가해요. 작업에 맞는 스킬이 있으면 Claude가 이 도구로 스킬을 읽고 따라요. "
+},
+{
+"en": "Skills do not show up in Claude's own \"Customize > Skills\" list, but they work the same in every account. The connection takes effect when Claude windows are reopened.",
+"tr": "Skill'ler Claude'un kendi \"Customize > Skills\" listesinde görünmez; ama her hesapta aynı şekilde çalışır. Bağlantı, Claude pencereleri yeniden açıldığında devreye girer.",
+"t": "스킬은 Claude 자체의 \"사용자 지정 > 스킬\" 목록에는 표시되지 않지만, 모든 계정에서 똑같이 작동해요. 연결은 Claude 창을 다시 열면 적용돼요."
+},
+{
+"en": "Connect to all profiles",
+"tr": "Tüm profillere bağla",
+"t": "모든 프로필에 연결"
+},
+{
+"en": "Remove connection",
+"tr": "Bağlantıyı kaldır",
+"t": "연결 제거"
+},
+{
+"en": "Main Claude's data folder was not found.",
+"tr": "Ana Claude'un veri klasörü bulunamadı.",
+"t": "메인 Claude 데이터 폴더를 찾을 수 없었어요."
+},
+{
+"en": "Also connected to main Claude. Restart main Claude.",
+"tr": "Ana Claude'a da bağlandı. Ana Claude'u yeniden başlat.",
+"t": "메인 Claude에도 연결했어요. 메인 Claude를 다시 시작해 주세요."
+},
+{
+"en": "Removed from main Claude.",
+"tr": "Ana Claude'dan kaldırıldı.",
+"t": "메인 Claude에서 제거했어요."
+},
+{
+"en": "Error: ",
+"tr": "Hata: ",
+"t": "오류: "
+},
+{
+"en": "Also connect to main Claude",
+"tr": "Ana Claude'a da bağla",
+"t": "메인 Claude에도 연결"
+},
+{
+"en": "Use it in the main Claude app as well, in addition to the profiles.",
+"tr": "Profillere ek olarak ana Claude uygulamasında da kullan.",
+"t": "프로필과 함께 메인 Claude 앱에서도 사용해요."
+},
+{
+"en": "Bridge added to all profiles. Close open Claude windows and reopen them.",
+"tr": "Köprü tüm profillere eklendi. Açık Claude pencerelerini kapatıp yeniden aç.",
+"t": "모든 프로필에 브리지를 추가했어요. 열려 있는 Claude 창을 닫고 다시 열어 주세요."
+},
+{
+"en": "Could not add to some profiles: ",
+"tr": "Bazı profillere eklenemedi: ",
+"t": "일부 프로필에 추가하지 못했어요: "
+},
+{
+"en": "The bridge will be removed from all profiles (and main Claude). Your skills are not deleted; you can reconnect at any time.",
+"tr": "Köprü tüm profillerden (ve ana Claude'dan) kaldırılacak. Skill'lerin silinmez, istediğin zaman tekrar bağlayabilirsin.",
+"t": "브리지가 모든 프로필(및 메인 Claude)에서 제거돼요. 스킬은 삭제되지 않으니 언제든 다시 연결할 수 있어요."
+},
+{
+"en": "Bridge removed.",
+"tr": "Köprü kaldırıldı.",
+"t": "브리지를 제거했어요."
+},
+{
+"en": "Some could not be removed: ",
+"tr": "Bazıları kaldırılamadı: ",
+"t": "일부를 제거하지 못했어요: "
+},
+{
+"en": "Add zip",
+"tr": "Zip ekle",
+"t": "zip 추가"
+},
+{
+"en": "Add folder",
+"tr": "Klasör ekle",
+"t": "폴더 추가"
+},
+{
+"en": "Open library folder",
+"tr": "Kütüphane klasörünü aç",
+"t": "라이브러리 폴더 열기"
+},
+{
+"en": "Scan main Claude",
+"tr": "Ana Claude'dan tara",
+"t": "메인 Claude 검색"
+},
+{
+"en": "Skill zip (*.zip)|*.zip|All files (*.*)|*.*",
+"tr": "Skill zip (*.zip)|*.zip|Tüm dosyalar (*.*)|*.*",
+"t": "스킬 zip (*.zip)|*.zip|모든 파일 (*.*)|*.*"
+},
+{
+"en": "Select a skill zip",
+"tr": "Skill zip dosyası seç",
+"t": "스킬 zip 선택"
+},
+{
+"en": "Select a folder that contains SKILL.md",
+"tr": "SKILL.md içeren klasörü seç",
+"t": "SKILL.md가 있는 폴더 선택"
+},
+{
+"en": "Unsupported file (must be a zip or a folder): ",
+"tr": "Desteklenmeyen dosya (zip ya da klasör olmalı): ",
+"t": "지원하지 않는 파일이에요 (zip 또는 폴더여야 해요): "
+},
+{
+"en": " skill(s) added; ",
+"tr": " skill eklendi; ",
+"t": " 개 스킬 추가됨; "
+},
+{
+"en": " skill(s) added: ",
+"tr": " skill eklendi: ",
+"t": " 개 스킬 추가됨: "
+},
+{
+"en": ". You may need to reopen Claude windows for Claude to notice the new skill.",
+"tr": ". Claude'un yeni skill'i fark etmesi için açık pencereleri yeniden açman gerekebilir.",
+"t": ". 새 스킬을 인식하도록 Claude 창을 다시 열어야 할 수도 있어요."
+},
+{
+"en": "No skills found in main Claude",
+"tr": "Ana Claude'da skill bulunamadı",
+"t": "메인 Claude에서 스킬을 찾지 못했어요"
+},
+{
+"en": "No SKILL.md was found in main Claude's local folders. Skills uploaded through \"Customize > Skills\" are usually stored against your account and not written to disk.\n\n",
+"tr": "Ana Claude'un yerel klasörlerinde SKILL.md bulunamadı. \"Customize > Skills\" ile yüklenen skill'ler çoğunlukla hesabına bağlı olarak saklanır ve diske yazılmaz.\n\n",
+"t": "메인 Claude의 로컬 폴더에서 SKILL.md를 찾지 못했어요. \"사용자 지정 > 스킬\"에서 업로드한 스킬은 보통 계정에 저장되고 디스크에는 기록되지 않아요.\n\n"
+},
+{
+"en": "Solution: drag the skill's zip file here.",
+"tr": "Çözüm: skill'in zip dosyasını buraya sürükleyip bırak.",
+"t": "해결 방법: 스킬의 zip 파일을 여기로 끌어다 놓으세요."
+},
+{
+"en": " skill(s) found",
+"tr": " skill bulundu",
+"t": " 개 스킬을 찾았어요"
+},
+{
+"en": "\n\nAdd them all to the library? (Skills with the same name are left alone.)",
+"tr": "\n\nHepsi kütüphaneye alınsın mı? (Aynı adlı olanlara dokunulmaz.)",
+"t": "\n\n모두 라이브러리에 추가할까요? (같은 이름의 스킬은 그대로 둘게요.)"
+},
+{
+"en": "Import",
+"tr": "İçe aktar",
+"t": "가져오기"
+},
+{
+"en": " skill(s) imported.",
+"tr": " skill içe alındı.",
+"t": " 개 스킬을 가져왔어요."
+},
+{
+"en": "Claude does not see this skill while it is off",
+"tr": "Kapalıyken Claude bu skill'i görmez",
+"t": "꺼져 있는 동안에는 Claude가 이 스킬을 인식하지 않아요"
+},
+{
+"en": "(no description)",
+"tr": "(açıklama yok)",
+"t": "(설명 없음)"
+},
+{
+"en": "Selection saved. It applies the next time Claude uses the skill tool.",
+"tr": "Seçim kaydedildi. Claude skill aracını bir sonraki kullanışında geçerli olur.",
+"t": "선택 항목을 저장했어요. 다음에 Claude가 스킬 도구를 사용할 때 적용돼요."
+},
+{
+"en": " file(s) · ",
+"tr": " dosya · ",
+"t": " 개 파일 · "
+},
+{
+"en": "Delete skill",
+"tr": "Skill'i sil",
+"t": "스킬 삭제"
+},
+{
+"en": "\" will be deleted from the library and disappear from all accounts.",
+"tr": "\" kütüphaneden silinecek. Tüm hesaplardan kalkar.",
+"t": "\" 항목을 라이브러리에서 삭제하고 모든 계정에서도 사라져요."
+},
+{
+"en": "\" deleted.",
+"tr": "\" silindi.",
+"t": "\" 항목을 삭제했어요."
+},
+{
+"en": "Copies settings and extensions from main Claude to the other accounts.",
+"tr": "Ana Claude'daki ayarları ve eklentileri diğer hesaplara kopyalar.",
+"t": "메인 Claude의 설정과 확장 기능을 다른 계정에 복사해요."
+},
+{
+"en": "What gets copied?",
+"tr": "Neler kopyalanır?",
+"t": "무엇이 복사되나요?"
+},
+{
+"en": "MCP servers and settings from main Claude (claude_desktop_config.json): ADDED to each profile; a profile's own servers are not deleted",
+"tr": "Ana Claude'daki MCP sunucuları ve ayarlar (claude_desktop_config.json): profile EKLENİR, profilin kendi sunucuları silinmez",
+"t": "메인 Claude의 MCP 서버와 설정 (claude_desktop_config.json): 각 프로필에 추가돼요. 프로필 자체 서버는 삭제되지 않아요"
+},
+{
+"en": "The list on the \"MCP servers\" page is written to every profile",
+"tr": "\"MCP sunucuları\" sayfasındaki liste her profile yazılır",
+"t": "\"MCP 서버\" 페이지의 목록이 모든 프로필에 기록돼요"
+},
+{
+"en": "Desktop extensions and extension settings",
+"tr": "Masaüstü uzantıları ve uzantı ayarları",
+"t": "데스크톱 확장 기능과 확장 기능 설정"
+},
+{
+"en": "General settings (config.json) — account, session and identity info is deliberately skipped",
+"tr": "Genel ayarlar (config.json) — hesap, oturum ve kimlik bilgileri bilerek atlanır",
+"t": "일반 설정 (config.json) — 계정, 세션, 신원 정보는 의도적으로 건너뛰어요"
+},
+{
+"en": "The skill bridge is re-added to each profile's settings",
+"tr": "Skill köprüsü, her profilin ayarına yeniden eklenir",
+"t": "스킬 브리지가 각 프로필의 설정에 다시 추가돼요"
+},
+{
+"en": "Reopen profiles after sync",
+"tr": "Senkrondan sonra profilleri yeniden aç",
+"t": "동기화 후 프로필 다시 열기"
+},
+{
+"en": "Profiles that were closed for the sync reopen automatically when it finishes.",
+"tr": "Senkron sırasında kapatılan profiller işlem bitince otomatik açılır.",
+"t": "동기화를 위해 닫힌 프로필은 동기화가 끝나면 자동으로 다시 열려요."
+},
+{
+"en": "Working…",
+"tr": "Çalışıyor…",
+"t": "작업 중…"
+},
+{
+"en": "Sync now",
+"tr": "Şimdi senkronla",
+"t": "지금 동기화"
+},
+{
+"en": "Preview changes",
+"tr": "Değişiklikleri önizle",
+"t": "변경 사항 미리 보기"
+},
+{
+"en": "Shows what a sync would change. Nothing is changed and no Claude window is closed.",
+"tr": "Senkronun neleri değiştireceğini gösterir. Hiçbir şey değişmez, hiçbir Claude penceresi kapanmaz.",
+"t": "동기화하면 바뀔 내용을 보여줘요. 아무것도 바뀌지 않고 Claude 창도 닫히지 않아요."
+},
+{
+"en": "Open Claude windows are closed during the sync. Finish any unsaved writing first.",
+"tr": "Açık olan Claude pencereleri senkron sırasında kapatılır. Kaydedilmemiş yazıların varsa önce onları tamamla.",
+"t": "동기화하는 동안 열려 있는 Claude 창이 닫혀요. 저장하지 않은 글이 있다면 먼저 마무리해 주세요."
+},
+{
+"en": "Preview (nothing was changed)",
+"tr": "Önizleme (hiçbir şey değişmedi)",
+"t": "미리 보기 (변경된 내용 없음)"
+},
+{
+"en": "Last operation log",
+"tr": "Son işlem kaydı",
+"t": "마지막 작업 로그"
+},
+{
+"en": "Preview only: nothing was changed.",
+"tr": "Yalnızca önizleme: hiçbir şey değişmedi.",
+"t": "미리 보기만 했어요. 변경된 내용은 없어요."
+},
+{
+"en": "Finished: ",
+"tr": "Tamamlandı: ",
+"t": "완료: "
+},
+{
+"en": "Apply main Claude settings and the skill bridge to all profiles",
+"tr": "Ana Claude ayarlarını ve skill köprüsünü tüm profillere uygula",
+"t": "메인 Claude 설정과 스킬 브리지를 모든 프로필에 적용"
+},
+{
+"en": "Open the app window",
+"tr": "Uygulama panelini aç",
+"t": "앱 창 열기"
+},
+{
+"en": "\nLast closed: ",
+"tr": "\nSon kapanış: ",
+"t": "\n마지막으로 닫힘: "
+},
+{
+"en": "\nRight-click: end task / remove",
+"tr": "\nSağ tık: sonlandır / kaldır",
+"t": "\n마우스 오른쪽 버튼: 작업 끝내기 / 제거"
+},
+{
+"en": "End task",
+"tr": "Görevi sonlandır",
+"t": "작업 끝내기"
+},
+{
+"en": "Choose which profiles get this",
+"tr": "Hangi profillerde kullanılacağını seç",
+"t": "이 항목을 적용할 프로필 선택"
+},
+{
+"en": "Sync settings",
+"tr": "Ayarları senkronla",
+"t": "동기화 설정"
+},
+{
+"en": "Exit",
+"tr": "Çıkış",
+"t": "종료"
+},
+{
+"en": "just now",
+"tr": "az önce",
+"t": "방금"
+},
+{
+"en": " min ago",
+"tr": " dk önce",
+"t": " 분 전"
+},
+{
+"en": " h ago",
+"tr": " sa önce",
+"t": " 시간 전"
+},
+{
+"en": "Installing the update… the app restarts by itself in a few seconds.",
+"tr": "Güncelleme kuruluyor… uygulama birkaç saniye içinde kendiliğinden yeniden açılır.",
+"t": "업데이트를 설치하는 중… 앱이 몇 초 후 자동으로 다시 시작돼요."
+},
+{
+"en": "Downloading… ",
+"tr": "İndiriliyor… ",
+"t": "다운로드 중… "
+},
+{
+"en": "You are on ",
+"tr": "Şu an ",
+"t": "현재 버전은 "
+},
+{
+"en": ". Install the new version to get the latest fixes.",
+"tr": " sürümündesin. Son düzeltmeler için yenisini kur.",
+"t": "이에요. 최신 수정 사항을 받으려면 새 버전을 설치해 주세요."
+},
+{
+"en": "Download",
+"tr": "İndir",
+"t": "다운로드"
+},
+{
+"en": "What's new",
+"tr": "Neler yeni",
+"t": "새로운 기능"
+},
+{
+"en": "Could not check: ",
+"tr": "Kontrol edilemedi: ",
+"t": "확인할 수 없어요: "
+},
+{
+"en": "Not checked yet.",
+"tr": "Henüz kontrol edilmedi.",
+"t": "아직 확인하지 않았어요."
+},
+{
+"en": "You have the latest version.",
+"tr": "En son sürümü kullanıyorsun.",
+"t": "최신 버전을 사용하고 있어요."
+},
+{
+"en": "Check now",
+"tr": "Şimdi denetle",
+"t": "지금 확인"
+},
+{
+"en": "Updates",
+"tr": "Güncellemeler",
+"t": "업데이트"
+},
+{
+"en": "Check for updates automatically",
+"tr": "Güncellemeleri otomatik denetle",
+"t": "업데이트 자동으로 확인"
+},
+{
+"en": "Looks at the project's GitHub page when the app starts. Nothing about you is sent.",
+"tr": "Uygulama açılırken projenin GitHub sayfasına bakar. Senin hakkında hiçbir bilgi gönderilmez.",
+"t": "앱이 시작될 때 프로젝트의 GitHub 페이지를 확인해요. 사용자 정보는 전혀 전송되지 않아요."
+},
+{
+"en": "Red",
+"tr": "Kırmızı",
+"t": "빨강"
+},
+{
+"en": "Orange",
+"tr": "Turuncu",
+"t": "주황"
+},
+{
+"en": "Yellow",
+"tr": "Sarı",
+"t": "노랑"
+},
+{
+"en": "Green",
+"tr": "Yeşil",
+"t": "초록"
+},
+{
+"en": "Teal",
+"tr": "Turkuaz",
+"t": "청록"
+},
+{
+"en": "Blue",
+"tr": "Mavi",
+"t": "파랑"
+},
+{
+"en": "Purple",
+"tr": "Mor",
+"t": "보라"
+},
+{
+"en": "Pink",
+"tr": "Pembe",
+"t": "분홍"
+}
+]

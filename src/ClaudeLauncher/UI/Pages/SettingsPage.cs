@@ -87,21 +87,26 @@ public class SettingsPage : PageBase
         return b;
     }
 
-    /// <summary>A button that opens a small themed list (English / Türkçe), like a drop-down box.</summary>
+    /// <summary>A button that opens a small themed list of the languages, like a drop-down box.</summary>
     UIElement LanguageDropdown()
     {
         var label = new StackPanel { Orientation = Orientation.Horizontal };
-        label.Children.Add(Ui.Text(Loc.IsTurkish ? "Türkçe" : "English", 13));
+        label.Children.Add(Ui.Text(Loc.NativeName(Loc.Language), 13));
         var chevron = Ui.Icon("\uE70D", 11, Theme.Muted);
         chevron.Margin = new Thickness(12, 2, 0, 0);
         label.Children.Add(chevron);
 
         var btn = new Button { Style = Theme.Style("BtnGhost"), Content = label, MinWidth = 150 };
         var menu = new DropMenu(btn);
-        btn.Click += (s, e) => menu.Toggle(() => new List<DropItem>
+        btn.Click += (s, e) => menu.Toggle(() =>
         {
-            new DropItem { Text = "English", Checked = Loc.Language == Loc.English, Click = () => SetLanguage(Loc.English) },
-            new DropItem { Text = "Türkçe", Checked = Loc.Language == Loc.Turkish, Click = () => SetLanguage(Loc.Turkish) }
+            var items = new List<DropItem>();
+            foreach (var l in Loc.Languages)
+            {
+                var code = l.Code;
+                items.Add(new DropItem { Text = l.Native, Checked = Loc.Language == code, Click = () => SetLanguage(code) });
+            }
+            return items;
         });
         return btn;
     }

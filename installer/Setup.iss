@@ -39,6 +39,27 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 #if FileExists(CompilerPath + "Languages\Turkish.isl")
 Name: "turkish"; MessagesFile: "compiler:Languages\Turkish.isl"
 #endif
+#if FileExists(CompilerPath + "Languages\Spanish.isl")
+Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"
+#endif
+#if FileExists(CompilerPath + "Languages\German.isl")
+Name: "german"; MessagesFile: "compiler:Languages\German.isl"
+#endif
+#if FileExists(CompilerPath + "Languages\French.isl")
+Name: "french"; MessagesFile: "compiler:Languages\French.isl"
+#endif
+#if FileExists(CompilerPath + "Languages\BrazilianPortuguese.isl")
+Name: "brazilianportuguese"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
+#endif
+#if FileExists(CompilerPath + "Languages\Italian.isl")
+Name: "italian"; MessagesFile: "compiler:Languages\Italian.isl"
+#endif
+#if FileExists(CompilerPath + "Languages\Russian.isl")
+Name: "russian"; MessagesFile: "compiler:Languages\Russian.isl"
+#endif
+#if FileExists(CompilerPath + "Languages\Japanese.isl")
+Name: "japanese"; MessagesFile: "compiler:Languages\Japanese.isl"
+#endif
 
 [CustomMessages]
 english.DesktopIcon=Create a desktop shortcut
@@ -51,6 +72,55 @@ turkish.DesktopIcon=Masaüstüne kısayol ekle
 turkish.StartWithWindows=Windows ile birlikte başlat (arka planda, görev çubuğunda)
 turkish.LaunchApp=Claude Profiles'ı şimdi başlat
 turkish.LangCode=tr
+#endif
+#if FileExists(CompilerPath + "Languages\Spanish.isl")
+[CustomMessages]
+spanish.DesktopIcon=Crear un acceso directo en el escritorio
+spanish.StartWithWindows=Iniciar con Windows (en segundo plano, en la bandeja del sistema)
+spanish.LaunchApp=Iniciar Claude Profiles ahora
+spanish.LangCode=es
+#endif
+#if FileExists(CompilerPath + "Languages\German.isl")
+[CustomMessages]
+german.DesktopIcon=Desktop-Verknüpfung erstellen
+german.StartWithWindows=Mit Windows starten (im Hintergrund, im Infobereich der Taskleiste)
+german.LaunchApp=Claude Profiles jetzt starten
+german.LangCode=de
+#endif
+#if FileExists(CompilerPath + "Languages\French.isl")
+[CustomMessages]
+french.DesktopIcon=Créer un raccourci sur le Bureau
+french.StartWithWindows=Démarrer avec Windows (en arrière-plan, dans la zone de notification)
+french.LaunchApp=Lancer Claude Profiles maintenant
+french.LangCode=fr
+#endif
+#if FileExists(CompilerPath + "Languages\BrazilianPortuguese.isl")
+[CustomMessages]
+brazilianportuguese.DesktopIcon=Criar um atalho na área de trabalho
+brazilianportuguese.StartWithWindows=Iniciar com o Windows (em segundo plano, na bandeja do sistema)
+brazilianportuguese.LaunchApp=Iniciar o Claude Profiles agora
+brazilianportuguese.LangCode=pt
+#endif
+#if FileExists(CompilerPath + "Languages\Italian.isl")
+[CustomMessages]
+italian.DesktopIcon=Crea un collegamento sul desktop
+italian.StartWithWindows=Avvia con Windows (in background, nell'area di notifica)
+italian.LaunchApp=Avvia Claude Profiles ora
+italian.LangCode=it
+#endif
+#if FileExists(CompilerPath + "Languages\Russian.isl")
+[CustomMessages]
+russian.DesktopIcon=Создать ярлык на рабочем столе
+russian.StartWithWindows=Запускать вместе с Windows (в фоне, в области уведомлений)
+russian.LaunchApp=Запустить Claude Profiles сейчас
+russian.LangCode=ru
+#endif
+#if FileExists(CompilerPath + "Languages\Japanese.isl")
+[CustomMessages]
+japanese.DesktopIcon=デスクトップにショートカットを作成する
+japanese.StartWithWindows=Windows の起動時に開始する（バックグラウンド、通知領域）
+japanese.LaunchApp=今すぐ Claude Profiles を起動する
+japanese.LangCode=ja
 #endif
 
 [Tasks]
