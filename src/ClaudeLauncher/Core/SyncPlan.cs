@@ -40,7 +40,7 @@ public static partial class SyncService
         return d;
     }
 
-    static void DiffDir(string src, string dst, out int added, out int changed, out int removed)
+    static void DiffDir(string src, string dst, bool mirror, out int added, out int changed, out int removed)
     {
         added = changed = removed = 0;
         var s = FilesOf(src);
@@ -49,9 +49,13 @@ public static partial class SyncService
         {
             FileInfo x;
             if (!d.TryGetValue(kv.Key, out x)) added++;
-            else if (x.Length != kv.Value.Length || Math.Abs((x.LastWriteTimeUtc - kv.Value.LastWriteTimeUtc).TotalSeconds) > 2) changed++;
+            else if (mirror)
+            {
+                if (x.Length != kv.Value.Length || Math.Abs((x.LastWriteTimeUtc - kv.Value.LastWriteTimeUtc).TotalSeconds) > 2) changed++;
+            }
+            else if ((kv.Value.LastWriteTimeUtc - x.LastWriteTimeUtc).TotalSeconds > 2) changed++;   // filled-up folders: only newer files are copied
         }
-        foreach (var k in d.Keys) if (!s.ContainsKey(k)) removed++;
+        if (mirror) foreach (var k in d.Keys) if (!s.ContainsKey(k)) removed++;
     }
 
     static bool SameBytes(string a, string b)
@@ -81,6 +85,7 @@ public static partial class SyncService
             foreach (var kv in s)
             {
                 if (Regex.IsMatch(kv.Key, SensitiveKeys, RegexOptions.IgnoreCase)) continue;
+                if (KeepsOwnChoice(kv.Key, d)) continue;
                 var nw = kv.Value == null ? null : kv.Value.ToJsonString();
                 string old = d != null && d.ContainsKey(kv.Key) && d[kv.Key] != null ? d[kv.Key].ToJsonString() : null;
                 if (d == null || !d.ContainsKey(kv.Key) || old != nw) n++;
@@ -165,7 +170,7 @@ public static partial class SyncService
                     var src = Path.Combine(main, d);
                     if (!Directory.Exists(src)) continue;
                     int da, dc, dr;
-                    DiffDir(src, Path.Combine(dir, d), out da, out dc, out dr);
+                    DiffDir(src, Path.Combine(dir, d), MirrorDir(d), out da, out dc, out dr);
                     a += da; c += dc; r += dr;
                 }
                 if (a + c + r > 0)

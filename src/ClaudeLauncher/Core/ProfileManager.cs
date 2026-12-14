@@ -231,14 +231,39 @@ public static class ProfileManager
         return n;
     }
 
-    public static void Stop(int n)
+    /// <summary>
+    /// Closes the given profiles. The windows are asked to close the polite way first, so that Claude can save what it keeps
+    /// in memory (for example the "always allow" choices for tools); whatever is still running after a few seconds is ended.
+    /// </summary>
+    static void CloseProfiles(ICollection<int> numbers)
     {
         var root = Root;
+        bool asked = false;
         foreach (var p in ProcessUtil.GetClaudeProcesses())
         {
-            if (ProcessUtil.ProfileNumberFromCommandLine(p.CommandLine, root) != n) continue;
+            if (!numbers.Contains(ProcessUtil.ProfileNumberFromCommandLine(p.CommandLine, root))) continue;
+            try
+            {
+                using (var pr = Process.GetProcessById(p.Pid))
+                    if (pr.MainWindowHandle != IntPtr.Zero && pr.CloseMainWindow()) asked = true;
+            }
+            catch { }
+        }
+        if (asked)
+        {
+            var sw = Stopwatch.StartNew();
+            while (sw.Elapsed.TotalSeconds < 3 && RunningNumbers().Overlaps(numbers)) Thread.Sleep(250);
+        }
+        foreach (var p in ProcessUtil.GetClaudeProcesses())
+        {
+            if (!numbers.Contains(ProcessUtil.ProfileNumberFromCommandLine(p.CommandLine, root))) continue;
             try { using (var pr = Process.GetProcessById(p.Pid)) pr.Kill(); } catch { }
         }
+    }
+
+    public static void Stop(int n)
+    {
+        CloseProfiles(new HashSet<int> { n });
         WaitUntilStopped(n);
         Poll();
         Log.Write("Profile terminated: profil" + n);
@@ -248,15 +273,7 @@ public static class ProfileManager
     public static List<int> StopAll()
     {
         var running = RunningNumbers().OrderBy(x => x).ToList();
-        foreach (var n in running)
-        {
-            var root = Root;
-            foreach (var p in ProcessUtil.GetClaudeProcesses())
-            {
-                if (ProcessUtil.ProfileNumberFromCommandLine(p.CommandLine, root) != n) continue;
-                try { using (var pr = Process.GetProcessById(p.Pid)) pr.Kill(); } catch { }
-            }
-        }
+        if (running.Count > 0) CloseProfiles(new HashSet<int>(running));
         var sw = Stopwatch.StartNew();
         while (sw.Elapsed.TotalSeconds < 10 && RunningNumbers().Count > 0) Thread.Sleep(300);
         Thread.Sleep(400);

@@ -223,6 +223,14 @@ public static class McpBridge
         t["name"] = name;
         t["description"] = description;
         t["inputSchema"] = schema;
+        // Honest hints for the client: these tools only read the user's own skill files and change nothing.
+        t["annotations"] = new JsonObject
+        {
+            ["readOnlyHint"] = true,
+            ["destructiveHint"] = false,
+            ["idempotentHint"] = true,
+            ["openWorldHint"] = false
+        };
         return t;
     }
 

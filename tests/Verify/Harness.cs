@@ -280,8 +280,8 @@ public static class Harness
         Directory.CreateDirectory(Path.Combine(main, "Claude Extensions"));
         Directory.CreateDirectory(prof);
         File.WriteAllText(Path.Combine(main, "config.json"),
-            "{ \"theme\": \"dark\", \"oauth:tokenCache\": \"GIZLI\", \"userId\": \"u1\", \"Email\": \"a@b.c\", \"locale\": \"tr\", \"nested\": {\"a\":1} }");
-        File.WriteAllText(Path.Combine(prof, "config.json"), "{ \"mevcut\": 1, \"theme\": \"light\" }");
+            "{ \"theme\": \"dark\", \"oauth:tokenCache\": \"GIZLI\", \"userId\": \"u1\", \"Email\": \"a@b.c\", \"locale\": \"tr\", \"nested\": {\"a\":1}, \"toolPermissions\": \"ask\", \"allowedThing\": 1 }");
+        File.WriteAllText(Path.Combine(prof, "config.json"), "{ \"mevcut\": 1, \"theme\": \"light\", \"toolPermissions\": \"always\" }");
         File.WriteAllText(Path.Combine(main, "claude_desktop_config.json"), "{ \"mcpServers\": { \"ana\": { \"command\": \"y\" } } }");
         File.WriteAllText(Path.Combine(main, "extensions-installations.json"), "{}");
         Settings.Current.BridgeEnabled = true;
@@ -291,6 +291,8 @@ public static class Harness
         Check("normal anahtarlar geçti", c["theme"].ToString() == "dark" && c["locale"].ToString() == "tr" && c["nested"]["a"].ToString() == "1");
         Check("hassas anahtarlar geçmedi", !c.ContainsKey("oauth:tokenCache") && !c.ContainsKey("userId") && !c.ContainsKey("Email"));
         Check("profildeki mevcut anahtar korundu", c["mevcut"].ToString() == "1");
+        Check("profilin kendi izin seçimi ezilmedi", c["toolPermissions"].ToString() == "always");
+        Check("profilde olmayan izin benzeri anahtar yine de kopyalandı", c["allowedThing"].ToString() == "1");
         Check("config yedeği", File.Exists(Path.Combine(prof, "config.json.bak")));
         var d = JsonNode.Parse(File.ReadAllText(Path.Combine(prof, "claude_desktop_config.json"))) as JsonObject;
         Check("ana sunucu kopyalandı + köprü eklendi", d["mcpServers"]["ana"] != null && d["mcpServers"]["claude-skills"] != null);
@@ -770,6 +772,7 @@ public static class Harness
         r = Rpc("{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/list\"}");
         var tools = r["result"]["tools"] as JsonArray;
         Check("3 araç", tools.Count == 3 && tools[1]["name"].ToString() == "read_skill");
+        Check("araçlar salt-okunur olarak işaretli", tools.All(t => t["annotations"] != null && (bool)t["annotations"]["readOnlyHint"] && !(bool)t["annotations"]["destructiveHint"]));
         Check("list_skills şemasında required yok", tools[0]["inputSchema"]["required"] == null && tools[1]["inputSchema"]["required"] != null);
         r = Rpc("{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/call\",\"params\":{\"name\":\"read_skill\",\"arguments\":{\"name\":\"blender-pro-modeling\"}}}");
         var txt = r["result"]["content"][0]["text"].ToString();

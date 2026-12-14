@@ -36,6 +36,18 @@ public static partial class SyncService
     static readonly string[] SyncFiles = { "extensions-installations.json", "extensions-blocklist.json" };
     static readonly string[] SyncDirs = { "Claude Extensions", "Claude Extensions Settings" };
     static readonly string[] MergeFiles = { "config.json" };
+    // Only "Claude Extensions" (the extension files themselves) is mirrored. "Claude Extensions Settings" holds choices the user made
+    // in that profile, so it is only filled up: nothing is deleted there and newer files in the profile are not replaced.
+    static bool MirrorDir(string name) { return name == "Claude Extensions"; }
+
+    // Settings that look like the user's own permission choices ("always allow" and the like): once a profile has such a key, it keeps its own value.
+    const string OwnChoiceKeys = "permission|allow|approv|consent|trust";
+
+    static bool KeepsOwnChoice(string key, JsonObject dst)
+    {
+        return dst != null && dst.ContainsKey(key) && Regex.IsMatch(key, OwnChoiceKeys, RegexOptions.IgnoreCase);
+    }
+
     const string SensitiveKeys = "oauth|token|credential|secret|session|cookie|account|organization|orgid|userid|user_id|deviceid|device_id|installid|install_id|statsig|sentry|email|uuid|anonymous|ant-did";
 
     static bool IsLink(string path)
@@ -50,7 +62,7 @@ public static partial class SyncService
 
     static bool Robocopy(string src, string dst, bool mirror)
     {
-        var args = "\"" + src + "\" \"" + dst + "\" " + (mirror ? "/MIR" : "/E") + " /R:1 /W:1 /NFL /NDL /NJH /NJS /NP";
+        var args = "\"" + src + "\" \"" + dst + "\" " + (mirror ? "/MIR" : "/E /XO") + " /R:1 /W:1 /NFL /NDL /NJH /NJS /NP";
         var psi = new ProcessStartInfo("robocopy.exe", args) { UseShellExecute = false, CreateNoWindow = true };
         using (var p = Process.Start(psi))
         {
@@ -76,6 +88,7 @@ public static partial class SyncService
         foreach (var kv in s)
         {
             if (Regex.IsMatch(kv.Key, SensitiveKeys, RegexOptions.IgnoreCase)) continue;
+            if (KeepsOwnChoice(kv.Key, d)) continue;
             d[kv.Key] = kv.Value == null ? null : kv.Value.DeepClone();
         }
         File.WriteAllText(dst, d.ToJsonString(new JsonSerializerOptions { WriteIndented = true }), AppPaths.Utf8NoBom);
@@ -109,6 +122,7 @@ public static partial class SyncService
             }
             else
             {
+                if (KeepsOwnChoice(kv.Key, d)) continue;
                 bool had = d.ContainsKey(kv.Key);
                 var old = had && d[kv.Key] != null ? d[kv.Key].ToJsonString() : null;
                 var nw = kv.Value == null ? null : kv.Value.ToJsonString();
@@ -185,7 +199,7 @@ public static partial class SyncService
                 if (IsLink(dst)) { if (log != null) log(Loc.T("skipped (link): ", "atlandı (bağlantı): ") + d); continue; }
                 try
                 {
-                    if (!Robocopy(src, dst, true) && log != null) log(Loc.T("robocopy error: ", "robocopy hatası: ") + d);
+                    if (!Robocopy(src, dst, MirrorDir(d)) && log != null) log(Loc.T("robocopy error: ", "robocopy hatası: ") + d);
                 }
                 catch (Exception e) { if (log != null) log(Loc.T("folder copy error (", "klasör kopyalama hatası (") + d + "): " + e.Message); }
             }
