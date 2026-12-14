@@ -131,10 +131,10 @@ Name: "startup"; Description: "{cm:StartWithWindows}"; Flags: unchecked
 Source: "{#SourceExe}"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-; onlyifdoesntexist: an update must not delete and re-create the shortcuts (the desktop icon would vanish and come back);
-; they point at the same exe path, so an existing shortcut keeps working as it is.
-Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"; Flags: onlyifdoesntexist
-Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon; Flags: onlyifdoesntexist
+; An update must not delete and re-create the shortcuts (the desktop icon would vanish and come back): they are only created
+; when missing. They point at the same exe path, so an existing shortcut keeps working as it is.
+Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"; Check: StartMenuShortcutMissing
+Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon; Check: DesktopShortcutMissing
 
 [Registry]
 ; The language picked in this setup becomes the app's language (the app reads it on its next start; the
@@ -165,6 +165,16 @@ var
 begin
   Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /IM {#AppExe}', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
   Result := '';
+end;
+
+function StartMenuShortcutMissing: Boolean;
+begin
+  Result := not FileExists(ExpandConstant('{autoprograms}\{#AppName}.lnk'));
+end;
+
+function DesktopShortcutMissing: Boolean;
+begin
+  Result := not FileExists(ExpandConstant('{autodesktop}\{#AppName}.lnk'));
 end;
 
 function RelaunchRequested: Boolean;
