@@ -77,8 +77,11 @@ public abstract class FlyoutWindow : Window
         Closing += (s, e) => { if (!App.Quitting) { e.Cancel = true; HideAnimated(); } };
     }
 
-    /// <summary>(Re)builds the content; called before every show.</summary>
+    /// <summary>(Re)builds the content; called before every show. Must be quick: it runs on the UI thread while the user waits.</summary>
     protected abstract void BuildContent();
+
+    /// <summary>Called right after the panel has been shown; a place to refresh slow data in the background.</summary>
+    protected virtual void OnShown() { }
 
     // ---------------- Position ----------------
 
@@ -192,6 +195,7 @@ public abstract class FlyoutWindow : Window
         AnimateIn();
         Activate();
         try { NativeMethods.SetForegroundWindow(new WindowInteropHelper(this).Handle); } catch { }
+        OnShown();
     }
 
     /// <summary>Closes with an animation; if after is given, it runs once the panel has fully closed.</summary>

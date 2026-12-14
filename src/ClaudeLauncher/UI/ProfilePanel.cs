@@ -21,7 +21,9 @@ public class ProfilePanel : FlyoutWindow
 
     protected override void BuildContent()
     {
-        var snap = ProfileManager.Snapshot();
+        // Never scan processes here: this runs on the UI thread every time the panel opens or refreshes, and a full
+        // scan of all Claude processes (or the PowerShell fallback) can take seconds. The background poll keeps this fresh.
+        var snap = ProfileManager.Cached();
         int cols = Math.Max(3, Math.Min(MaxCols, snap.Count));
 
         _tiles = new StackPanel { Orientation = Orientation.Vertical, Width = cols * (TileSize + 2 * TileGap) };
@@ -62,6 +64,18 @@ public class ProfilePanel : FlyoutWindow
             MaxHeight = 420,
             Content = _tiles
         };
+    }
+
+    /// <summary>The panel opens at once with the last known state; the fresh process scan runs in the background and updates it if something changed.</summary>
+    protected override async void OnShown()
+    {
+        try
+        {
+            var before = ProfileManager.LastRunning;
+            var now = await Task.Run(() => ProfileManager.Poll());
+            if (IsVisible && !IsHiding && !KeepOpen && !now.SetEquals(before)) RefreshContent();
+        }
+        catch (Exception e) { Log.Write("Panel scan error: " + e.Message); }
     }
 
     static string Tip(ProfileInfo p)

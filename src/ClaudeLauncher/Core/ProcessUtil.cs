@@ -34,6 +34,7 @@ public static class ProcessUtil
     static extern bool CloseHandle(IntPtr h);
 
     static bool _forcePs;
+    static int _ntFailures;
 
     public static List<ClaudeProc> GetClaudeProcesses()
     {
@@ -57,11 +58,16 @@ public static class ProcessUtil
 
         if (list.Count > 0 && readable == 0)
         {
-            // None could be read: the method may not be working, fall back to PowerShell.
-            _forcePs = true;
+            // None could be read. This can happen for one scan (a process that has just started), so the slow PowerShell
+            // method only becomes permanent after several failed scans in a row; until then the fast method is tried again.
+            if (++_ntFailures >= 3) _forcePs = true;
             FillViaPowerShell(list);
         }
-        else LastMethod = _forcePs ? "PowerShell" : "NT";
+        else
+        {
+            if (readable > 0) _ntFailures = 0;
+            LastMethod = _forcePs ? "PowerShell" : "NT";
+        }
         return list;
     }
 
