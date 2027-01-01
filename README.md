@@ -30,6 +30,32 @@ Windows SmartScreen may warn about an unknown publisher because the files are no
 
 Requirements: Windows 10/11 (x64) and the Claude desktop app. The .NET runtime is bundled.
 
+## How to use
+
+**Open the app.** Left-click the tray icon for the quick panel, where you can open an account or the app window. Right-click it for the menu: **Add account**, **Skill library**, **Sync settings**, **Close all profiles**, **Start with Windows**, **Open** and **Exit**. Closing the window leaves the app running in the tray.
+
+**Accounts (Profiles page).**
+
+1. Press **Add account**. A new Claude window opens; sign in there.
+2. Click a card to open that account.
+3. Each card lets you rename the profile, choose its color, close it or remove it. Removing permanently deletes that profile's sign-in, settings and local data.
+
+**Skills (Skill library page).**
+
+1. Press **Add zip** or **Add folder**, or drag a skill `.zip` onto the window. It must contain a `SKILL.md`.
+2. If the bridge is not connected everywhere, press **Connect to all profiles**.
+3. Close the Claude windows and open them again.
+
+**MCP servers (MCP servers page).**
+
+1. Paste the server's JSON, or a one-line command such as `npx -y @playwright/mcp` with a name.
+2. Press **Add and apply to all profiles**.
+3. Reopen the Claude windows. To bring in servers you already have, use **Import from existing settings**.
+
+**Sync (Sync page).** Press **Preview changes** first to see what would happen. **Sync now** closes open Claude windows, so finish unsaved writing before you press it.
+
+**Settings and help.** On **Settings** you can change the language, the profile folder, the location of `claude.exe`, start with Windows and per-profile choice. On **Diagnostics** you can copy a report or use **Report a problem**.
+
 ## How it works
 
 - A profile is just a separate Claude data folder: the app starts `claude.exe --user-data-dir=<folder>\profilN`. Profile folders live in `%LOCALAPPDATA%\ClaudeLauncher\Profiles` by default (or in `C:\ClaudeProfiles` if that folder already exists). Change it in *Settings*.

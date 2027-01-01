@@ -30,6 +30,32 @@ Dosyalar kod imzalı olmadığı için Windows SmartScreen "bilinmeyen yayıncı
 
 Gereksinimler: Windows 10/11 (x64) ve Claude masaüstü uygulaması. .NET çalışma zamanı uygulamanın içindedir.
 
+## Kullanım
+
+**Uygulamayı açma.** Tepsi simgesine sol tıklayınca hızlı panel açılır; buradan bir hesabı ya da uygulama penceresini açabilirsin. Sağ tıklayınca menü gelir: **Yeni hesap ekle**, **Skill kütüphanesi**, **Ayarları senkronla**, **Tüm profilleri kapat**, **Windows ile başlat**, **Aç** ve **Çıkış**. Pencereyi kapatınca uygulama tepside çalışmaya devam eder.
+
+**Hesaplar (Profiller sayfası).**
+
+1. **Yeni hesap ekle**'ye bas. Açılan Claude penceresinde giriş yap.
+2. Bir hesabı açmak için kartına tıkla.
+3. Her karttan profilin adını ve rengini değiştirebilir, kapatabilir ya da kaldırabilirsin. Kaldırmak o profilin oturumunu, ayarlarını ve yerel verilerini kalıcı olarak siler.
+
+**Skill'ler (Skill kütüphanesi sayfası).**
+
+1. **Zip ekle** ya da **Klasör ekle**'ye bas, ya da bir skill `.zip` dosyasını pencereye sürükle. İçinde `SKILL.md` olmalı.
+2. Köprü her profile bağlı değilse **Tüm profillere bağla**'ya bas.
+3. Claude pencerelerini kapatıp yeniden aç.
+
+**MCP sunucuları (MCP sunucuları sayfası).**
+
+1. Sunucunun JSON kodunu ya da `npx -y @playwright/mcp` gibi tek satırlık bir komutu (adıyla birlikte) yapıştır.
+2. **Ekle ve tüm profillere uygula**'ya bas.
+3. Claude pencerelerini yeniden aç. Zaten kurulu sunucuları almak için **Mevcut ayarlardan içe aktar**'ı kullan.
+
+**Senkron (Senkron sayfası).** Önce **Değişiklikleri önizle** ile neler olacağına bak. **Şimdi senkronla** açık Claude pencerelerini kapatır; basmadan önce yazdıklarını tamamla.
+
+**Ayarlar ve yardım.** **Ayarlar** sayfasından dili, profil klasörünü, `claude.exe` konumunu, Windows ile başlatmayı ve profil bazlı seçimi değiştirebilirsin. **Tanı** sayfasından raporu kopyalayabilir ya da **Sorun bildir**'i kullanabilirsin.
+
 ## Nasıl çalışır
 
 - Profil, ayrı bir Claude veri klasörüdür: uygulama `claude.exe --user-data-dir=<klasör>\profilN` ile başlatır. Profil klasörleri varsayılan olarak `%LOCALAPPDATA%\ClaudeLauncher\Profiles` içindedir (`C:\ClaudeProfiles` zaten varsa orada). *Ayarlar*'dan değiştirebilirsin.
