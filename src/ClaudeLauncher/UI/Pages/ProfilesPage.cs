@@ -78,35 +78,35 @@ public class ProfilesPage : PageBase
         g.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         g.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 
-        // Left: picture (or the Claude logo) inside a ring of the profile's color, with the number badge
+        // Left: picture (or the Claude logo) inside a ring of the profile's color. The ring's corners are concentric with the
+        // picture's (tile radius 15 + padding 4 + border 2 = 21), and nothing sticks out of it, so the card stays balanced.
         var hex = Theme.ProfileHex(p.N);
         var pic = Avatar.Tile(ImageStore.Profile, p.N.ToString(), 54, Theme.GProfiles, hex, () => App.Instance.RefreshUi(), Icons.Claude);
         var ring = new Border
         {
             Width = 66,
             Height = 66,
-            CornerRadius = new CornerRadius(20),
+            CornerRadius = new CornerRadius(21),
             BorderThickness = new Thickness(2),
             BorderBrush = Theme.Brush(hex),
             Padding = new Thickness(4),
+            Margin = new Thickness(0, 0, 16, 0),
+            VerticalAlignment = VerticalAlignment.Center,
             Child = pic
         };
-        var icon = new Grid { Width = 66, Height = 66, Margin = new Thickness(0, 0, 18, 0), VerticalAlignment = VerticalAlignment.Top };
-        icon.Children.Add(ring);
-        var badge = Ui.Badge(p.N.ToString(), hex, 24, p.N >= 10 ? 10.5 : 12.5);
-        badge.HorizontalAlignment = HorizontalAlignment.Right;
-        badge.VerticalAlignment = VerticalAlignment.Bottom;
-        badge.Margin = new Thickness(0, 0, -8, -8);
-        badge.BorderBrush = Theme.Card;
-        badge.BorderThickness = new Thickness(2);
-        icon.Children.Add(badge);
-        Grid.SetRow(icon, 0);
-        Grid.SetColumn(icon, 0);
-        g.Children.Add(icon);
+        Grid.SetRow(ring, 0);
+        Grid.SetColumn(ring, 0);
+        g.Children.Add(ring);
 
-        // Right: name + status
+        // Right: name (with the profile number as a small label at the far right, mirroring the picture) + status
         var info = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        info.Children.Add(Ui.Text(p.Display, 16, null, true));
+        var nameRow = new DockPanel();
+        var num = Ui.Pill("#" + p.N, hex);
+        num.Margin = new Thickness(8, 0, 0, 0);
+        DockPanel.SetDock(num, Dock.Right);
+        nameRow.Children.Add(num);
+        nameRow.Children.Add(Ui.Text(p.Display, 16, null, true));
+        info.Children.Add(nameRow);
         var status = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, 0, 0) };
         if (p.Running)
         {
@@ -125,8 +125,9 @@ public class ProfilesPage : PageBase
         Grid.SetColumn(info, 1);
         g.Children.Add(info);
 
-        // Bottom: buttons
-        var btns = new DockPanel { Margin = new Thickness(0, 18, 0, 0) };
+        // Bottom: buttons. The small icon buttons have 8 px of empty space around their glyph, so the row is pulled 8 px
+        // to the right: the last glyph then lines up with the card's right padding, as the first button does on the left.
+        var btns = new DockPanel { Margin = new Thickness(0, 18, -8, 0) };
         var del = Ui.IconBtn(Theme.GDelete, Loc.T("Remove profile", "Profili kaldır"), () => Remove(p));
         DockPanel.SetDock(del, Dock.Right);
         btns.Children.Add(del);

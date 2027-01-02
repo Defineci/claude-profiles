@@ -139,9 +139,14 @@ public static class Avatar
         }
         else if (fallback != null)
         {
-            var img = new Image { Source = fallback, Stretch = Stretch.Uniform };
-            RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.HighQuality);
-            root.Children.Add(img);
+            // Same rounded shape as a chosen picture, so the corners match whatever frame is drawn around the tile.
+            var logo = new Border
+            {
+                CornerRadius = radius,
+                Background = new ImageBrush(fallback) { Stretch = Stretch.UniformToFill }
+            };
+            RenderOptions.SetBitmapScalingMode(logo, BitmapScalingMode.HighQuality);
+            root.Children.Add(logo);
         }
         else
         {
