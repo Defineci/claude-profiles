@@ -171,22 +171,12 @@ public class McpPage : PageBase
         var servers = McpLibrary.Load();
         if (servers.Count == 0)
         {
-            var icon = Ui.Icon(Theme.GLink, 30, Theme.Muted);
-            var t1 = Ui.Text(Loc.T("No servers yet", "Henüz sunucu yok"), 16, null, true);
-            var t2 = Ui.Muted(Loc.T("Paste a server's code above, or use \"Import from existing settings\" to bring in the ones already set up in Claude.", "Yukarıya bir sunucunun kodunu yapıştır ya da \"Mevcut ayarlardan içe aktar\" ile Claude'da zaten kurulu olanları buraya al."));
-            t2.TextAlignment = TextAlignment.Center;
-            t2.MaxWidth = 520;
-            foreach (FrameworkElement c in new FrameworkElement[] { icon, t1, t2 })
-            {
-                c.HorizontalAlignment = HorizontalAlignment.Center;
-                c.Margin = new Thickness(0, 4, 0, 4);
-            }
-            var card = Ui.Card(Ui.Col(icon, t1, t2), 34);
-            card.BorderBrush = Theme.Line;
-            Add(card);
+            Add(Ui.Empty(Theme.GLink, Loc.T("No servers yet", "Henüz sunucu yok"),
+                Loc.T("Paste a server's code above, or use \"Import from existing settings\" to bring in the ones already set up in Claude.", "Yukarıya bir sunucunun kodunu yapıştır ya da \"Mevcut ayarlardan içe aktar\" ile Claude'da zaten kurulu olanları buraya al.")));
             return;
         }
 
+        Add(Ui.SectionHeader(Loc.T("Your servers", "Sunucuların"), servers.Count.ToString()), 0);
         var list = new StackPanel();
         bool first = true;
         foreach (var kv in servers)
@@ -202,11 +192,17 @@ public class McpPage : PageBase
 
     UIElement ServerRow(string name, JsonObject entry)
     {
-        var g = new Grid { Margin = new Thickness(10, 10, 10, 10) };
+        var g = new Grid { Margin = new Thickness(10, 10, 12, 10) };
+        g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+        var tile = Avatar.Tile(ImageStore.Mcp, name, 46, Theme.GLink, Avatar.ColorFor(name), () => App.Instance.RefreshUi());
+        tile.Margin = new Thickness(0, 0, 14, 0);
+        Grid.SetColumn(tile, 0);
+        g.Children.Add(tile);
 
         var summary = McpLibrary.Summary(entry);
         var mid = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
@@ -216,7 +212,7 @@ public class McpPage : PageBase
         sum.ToolTip = summary;
         sum.Margin = new Thickness(0, 2, 12, 0);
         mid.Children.Add(sum);
-        Grid.SetColumn(mid, 0);
+        Grid.SetColumn(mid, 1);
         g.Children.Add(mid);
 
         var chip = ScopeChip.Create(
@@ -226,19 +222,19 @@ public class McpPage : PageBase
         if (chip != null)
         {
             ((FrameworkElement)chip).Margin = new Thickness(8, 0, 10, 0);
-            Grid.SetColumn(chip, 1);
+            Grid.SetColumn(chip, 2);
             g.Children.Add(chip);
         }
 
         var edit = Ui.IconBtn(Theme.GEdit, Loc.T("Edit (moves the entry into the box above)", "Düzenle (ayarı yukarıdaki kutuya getirir)"), () => EditServer(name, entry));
         edit.Margin = new Thickness(0, 0, 4, 0);
-        Grid.SetColumn(edit, 2);
+        Grid.SetColumn(edit, 3);
         g.Children.Add(edit);
 
         var del = Ui.IconBtn(Theme.GDelete, Loc.T("Delete server", "Sunucuyu sil"), () => DeleteServer(name));
-        Grid.SetColumn(del, 3);
+        Grid.SetColumn(del, 4);
         g.Children.Add(del);
-        return g;
+        return Ui.HoverRow(g);
     }
 
     void EditServer(string name, JsonObject entry)
@@ -253,6 +249,7 @@ public class McpPage : PageBase
         if (!Dialogs.Confirm(Window.GetWindow(this), Loc.T("Delete server", "Sunucuyu sil"),
             "\"" + name + Loc.T("\" will be removed from the list and from every profile's settings. If main Claude has it too, the next sync adds it back to the profiles.", "\" listeden silinecek ve tüm profillerin ayarından kaldırılacak. Ana Claude'da da varsa, bir sonraki senkronda profillere yeniden eklenir."), Loc.T("Delete", "Sil"), true)) return;
         McpLibrary.Remove(name);
+        Avatar.Remove(ImageStore.Mcp, name);
         var errors = await Task.Run(() => McpLibrary.RemoveFromAll(name));
         SetMessage(errors.Count == 0 ? "\"" + name + Loc.T("\" deleted. Close Claude windows and reopen them.", "\" silindi. Claude pencerelerini kapatıp yeniden aç.") : Loc.T("Could not remove from some profiles: ", "Bazı profillerden kaldırılamadı: ") + string.Join("; ", errors), errors.Count > 0);
     }

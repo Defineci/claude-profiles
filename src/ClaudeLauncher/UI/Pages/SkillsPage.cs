@@ -54,19 +54,12 @@ public class SkillsPage : PageBase
         var skills = SkillLibrary.List();
         if (skills.Count == 0)
         {
-            var empty = Ui.Col(
-                Ui.Icon(Theme.GLibrary, 30, Theme.Muted),
-                Ui.Text(Loc.T("The library is empty", "Kütüphane boş"), 16, null, true),
-                Ui.Muted(Loc.T("Drag a skill zip onto this window, or use the \"Add zip\" button above. The zip must contain a folder with a SKILL.md.", "Bir skill zip dosyasını bu pencereye sürükleyip bırak, ya da yukarıdaki \"Zip ekle\" düğmesini kullan. Zip'in içinde SKILL.md olan bir klasör bulunmalı.")));
-            foreach (FrameworkElement c in empty.Children) { c.HorizontalAlignment = HorizontalAlignment.Center; c.Margin = new Thickness(0, 4, 0, 4); }
-            ((TextBlock)empty.Children[2]).TextAlignment = TextAlignment.Center;
-            ((TextBlock)empty.Children[2]).MaxWidth = 520;
-            var card = Ui.Card(empty, 34);
-            card.BorderBrush = Theme.Line;
-            Add(card);
+            Add(Ui.Empty(Theme.GLibrary, Loc.T("The library is empty", "Kütüphane boş"),
+                Loc.T("Drag a skill zip onto this window, or use the \"Add zip\" button above. The zip must contain a folder with a SKILL.md.", "Bir skill zip dosyasını bu pencereye sürükleyip bırak, ya da yukarıdaki \"Zip ekle\" düğmesini kullan. Zip'in içinde SKILL.md olan bir klasör bulunmalı.")));
             return;
         }
 
+        Add(Ui.SectionHeader(Loc.T("Your skills", "Skill'lerin"), skills.Count.ToString()), 0);
         var list = new StackPanel();
         for (int i = 0; i < skills.Count; i++)
         {
@@ -227,18 +220,18 @@ public class SkillsPage : PageBase
 
     UIElement SkillRow(SkillInfo s)
     {
-        var g = new Grid { Margin = new Thickness(10, 10, 10, 10) };
+        var g = new Grid { Margin = new Thickness(10, 10, 12, 10) };
         g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
-        var tog = Ui.Toggle(s.Enabled, v => { SkillLibrary.SetEnabled(s.Id, v); });
-        tog.ToolTip = Loc.T("Claude does not see this skill while it is off", "Kapalıyken Claude bu skill'i görmez");
-        tog.Margin = new Thickness(0, 0, 16, 0);
-        Grid.SetColumn(tog, 0);
-        g.Children.Add(tog);
+        var tile = Avatar.Tile(ImageStore.Skill, s.Id, 46, Theme.GLibrary, Avatar.ColorFor(s.Id), () => App.Instance.RefreshUi());
+        tile.Margin = new Thickness(0, 0, 14, 0);
+        Grid.SetColumn(tile, 0);
+        g.Children.Add(tile);
 
         var mid = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         mid.Children.Add(Ui.Text(s.Id, 14.5, null, true));
@@ -262,21 +255,28 @@ public class SkillsPage : PageBase
         }
 
         var size = Ui.Muted(s.FileCount + Loc.T(" file(s) · ", " dosya · ") + SkillLibrary.FormatSize(s.Bytes), 12, false);
-        size.Margin = new Thickness(14, 0, 10, 0);
+        size.Margin = new Thickness(14, 0, 14, 0);
         size.VerticalAlignment = VerticalAlignment.Center;
         Grid.SetColumn(size, 3);
         g.Children.Add(size);
 
+        var tog = Ui.Toggle(s.Enabled, v => { SkillLibrary.SetEnabled(s.Id, v); });
+        tog.ToolTip = Loc.T("Claude does not see this skill while it is off", "Kapalıyken Claude bu skill'i görmez");
+        tog.Margin = new Thickness(0, 0, 8, 0);
+        Grid.SetColumn(tog, 4);
+        g.Children.Add(tog);
+
         var del = Ui.IconBtn(Theme.GDelete, Loc.T("Delete skill", "Skill'i sil"), () => DeleteSkill(s));
-        Grid.SetColumn(del, 4);
+        Grid.SetColumn(del, 5);
         g.Children.Add(del);
-        return g;
+        return Ui.HoverRow(g);
     }
 
     void DeleteSkill(SkillInfo s)
     {
         if (!Dialogs.Confirm(Window.GetWindow(this), Loc.T("Delete skill", "Skill'i sil"), "\"" + s.Id + Loc.T("\" will be deleted from the library and disappear from all accounts.", "\" kütüphaneden silinecek. Tüm hesaplardan kalkar."), Loc.T("Delete", "Sil"), true)) return;
         SkillLibrary.Remove(s.Id);
+        Avatar.Remove(ImageStore.Skill, s.Id);
         SetMessage("\"" + s.Id + Loc.T("\" deleted.", "\" silindi."), false);
     }
 }
