@@ -60,9 +60,8 @@ public class ProfilesPage : PageBase
 
         if (list.Count == 0)
         {
-            Add(Ui.Card(Ui.Col(
-                Ui.Text(Loc.T("No profiles yet", "Henüz profil yok"), 16, null, true),
-                Ui.Muted(Loc.T("Use \"Add account\" to create the first profile. Claude opens in a new window and you sign in to your account there. Settings and the skill bridge from main Claude are applied automatically.", "\"Yeni hesap ekle\" ile ilk profili oluştur. Claude yeni bir pencerede açılır; oradan hesabına giriş yaparsın. Ana Claude'daki ayarlar ve skill köprüsü otomatik uygulanır.")))));
+            Add(Ui.Empty(Theme.GProfiles, Loc.T("No profiles yet", "Henüz profil yok"),
+                Loc.T("Use \"Add account\" to create the first profile. Claude opens in a new window and you sign in to your account there. Settings and the skill bridge from main Claude are applied automatically.", "\"Yeni hesap ekle\" ile ilk profili oluştur. Claude yeni bir pencerede açılır; oradan hesabına giriş yaparsın. Ana Claude'daki ayarlar ve skill köprüsü otomatik uygulanır.")));
             return;
         }
 
@@ -79,17 +78,22 @@ public class ProfilesPage : PageBase
         g.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         g.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 
-        // Left: icon + number badge + status dot
-        var icon = new Grid { Width = 52, Height = 52, Margin = new Thickness(0, 0, 14, 0), VerticalAlignment = VerticalAlignment.Top };
-        var src = Icons.Claude;
-        if (src != null)
+        // Left: picture (or the Claude logo) inside a ring of the profile's color, with the number badge
+        var hex = Theme.ProfileHex(p.N);
+        var pic = Avatar.Tile(ImageStore.Profile, p.N.ToString(), 54, Theme.GProfiles, hex, () => App.Instance.RefreshUi(), Icons.Claude);
+        var ring = new Border
         {
-            var img = new Image { Source = src, Width = 52, Height = 52 };
-            RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.HighQuality);
-            icon.Children.Add(img);
-        }
-        else icon.Children.Add(new Border { Width = 52, Height = 52, CornerRadius = new CornerRadius(12), Background = Theme.Accent });
-        var badge = Ui.Badge(p.N.ToString(), Theme.ProfileHex(p.N), 24, p.N >= 10 ? 10.5 : 12.5);
+            Width = 66,
+            Height = 66,
+            CornerRadius = new CornerRadius(20),
+            BorderThickness = new Thickness(2),
+            BorderBrush = Theme.Brush(hex),
+            Padding = new Thickness(4),
+            Child = pic
+        };
+        var icon = new Grid { Width = 66, Height = 66, Margin = new Thickness(0, 0, 18, 0), VerticalAlignment = VerticalAlignment.Top };
+        icon.Children.Add(ring);
+        var badge = Ui.Badge(p.N.ToString(), hex, 24, p.N >= 10 ? 10.5 : 12.5);
         badge.HorizontalAlignment = HorizontalAlignment.Right;
         badge.VerticalAlignment = VerticalAlignment.Bottom;
         badge.Margin = new Thickness(0, 0, -8, -8);
@@ -102,21 +106,27 @@ public class ProfilesPage : PageBase
 
         // Right: name + status
         var info = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        var name = Ui.Text(p.Display, 15.5, null, true);
-        info.Children.Add(name);
-        var status = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 4, 0, 0) };
-        var dotHex = Theme.DotHex(p.Dot);
-        if (dotHex != null)
-            status.Children.Add(new Border { Width = 8, Height = 8, CornerRadius = new CornerRadius(4), Background = Theme.Brush(dotHex), Margin = new Thickness(0, 1, 7, 0), VerticalAlignment = VerticalAlignment.Center });
-        string st = p.Running ? Loc.T("Open", "Açık") : (p.LastClosed.HasValue ? Loc.T("Closed · ", "Kapalı · ") + Ui.Ago(p.LastClosed) : Loc.T("Not opened yet", "Henüz açılmadı"));
-        status.Children.Add(Ui.Muted(st, 12.5, false));
+        info.Children.Add(Ui.Text(p.Display, 16, null, true));
+        var status = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, 0, 0) };
+        if (p.Running)
+        {
+            status.Children.Add(Ui.Pill(Loc.T("Open", "Açık"), Theme.OkHex, true));
+        }
+        else
+        {
+            var dotHex = Theme.DotHex(p.Dot);
+            if (dotHex != null)
+                status.Children.Add(new Border { Width = 8, Height = 8, CornerRadius = new CornerRadius(4), Background = Theme.Brush(dotHex), Margin = new Thickness(0, 1, 7, 0), VerticalAlignment = VerticalAlignment.Center });
+            string st = p.LastClosed.HasValue ? Loc.T("Closed · ", "Kapalı · ") + Ui.Ago(p.LastClosed) : Loc.T("Not opened yet", "Henüz açılmadı");
+            status.Children.Add(Ui.Muted(st, 12.5, false));
+        }
         info.Children.Add(status);
         Grid.SetRow(info, 0);
         Grid.SetColumn(info, 1);
         g.Children.Add(info);
 
         // Bottom: buttons
-        var btns = new DockPanel { Margin = new Thickness(0, 16, 0, 0) };
+        var btns = new DockPanel { Margin = new Thickness(0, 18, 0, 0) };
         var del = Ui.IconBtn(Theme.GDelete, Loc.T("Remove profile", "Profili kaldır"), () => Remove(p));
         DockPanel.SetDock(del, Dock.Right);
         btns.Children.Add(del);
@@ -142,7 +152,7 @@ public class ProfilesPage : PageBase
         Grid.SetColumnSpan(btns, 2);
         g.Children.Add(btns);
 
-        var card = Ui.Card(g, 16);
+        var card = Ui.Card(g, 18, true);
         var picked = ProfileColors.Get(p.N);
         if (picked != null) card.BorderBrush = Theme.Brush(picked);
         return card;
@@ -199,6 +209,11 @@ public class ProfilesPage : PageBase
         try { err = await Task.Run(() => ProfileManager.Remove(p.N)); }
         catch (Exception e) { err = e.Message; }
         finally { _busy = false; }
+        if (err == null)
+        {
+            Avatar.Remove(ImageStore.Profile, p.N.ToString());
+            ProfileColors.Set(p.N, null);
+        }
         if (err != null) Dialogs.Info(owner, Loc.T("Could not delete the profile", "Profil silinemedi"), err);
         App.Instance.RefreshUi();
     }

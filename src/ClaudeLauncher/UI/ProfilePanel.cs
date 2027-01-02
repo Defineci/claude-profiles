@@ -52,7 +52,7 @@ public class ProfilePanel : FlyoutWindow
                 }
                 var pp = p;
                 row.Children.Add(MakeTile(p.N.ToString(), Theme.ProfileHex(p.N), false, Theme.DotHex(p.Dot), Tip(p),
-                    () => { HideAnimated(); App.Instance.StartProfile(pp.N); }, ProfileMenu(p)));
+                    () => { HideAnimated(); App.Instance.StartProfile(pp.N); }, ProfileMenu(p), p.N));
                 i++;
             }
         }
@@ -86,7 +86,7 @@ public class ProfilePanel : FlyoutWindow
         return tip + Loc.T("\nRight-click: end task / remove", "\nSağ tık: sonlandır / kaldır");
     }
 
-    Border MakeTile(string badge, string badgeHex, bool glyph, string dotHex, string tip, Action click, ContextMenu menu)
+    Border MakeTile(string badge, string badgeHex, bool glyph, string dotHex, string tip, Action click, ContextMenu menu, int profileN = 0)
     {
         var tile = new Border
         {
@@ -105,7 +105,12 @@ public class ProfilePanel : FlyoutWindow
         // The icon is dead center; the badge overlaps it, overflowing the bottom-right corner
         var grid = new Grid { Width = 44, Height = 44, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         var src = Icons.Claude;
-        if (src != null)
+        var custom = profileN > 0 ? Avatar.Load(ImageStore.Profile, profileN.ToString()) : null;
+        if (custom != null)
+        {
+            grid.Children.Add(new Border { Width = 44, Height = 44, CornerRadius = new CornerRadius(12), Background = new ImageBrush(custom) { Stretch = Stretch.UniformToFill } });
+        }
+        else if (src != null)
         {
             var img = new Image { Source = src, Width = 44, Height = 44 };
             RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.HighQuality);
@@ -214,6 +219,11 @@ public class ProfilePanel : FlyoutWindow
             if (p.Running) msg += Loc.T("\n\nThis profile is currently open and will be closed first.", "\n\nBu profil şu an açık, önce kapatılacak.");
             if (!Dialogs.Confirm(this, Loc.T("Remove profile", "Profili kaldır"), msg, Loc.T("Remove", "Kaldır"), true)) return;
             var err = await Task.Run(() => ProfileManager.Remove(p.N));
+            if (err == null)
+            {
+                Avatar.Remove(ImageStore.Profile, p.N.ToString());
+                ProfileColors.Set(p.N, null);
+            }
             if (err != null) Dialogs.Info(this, Loc.T("Could not delete the profile", "Profil silinemedi"), err);
         }
         catch (Exception e) { Log.Write("Profile delete error: " + e.Message); }

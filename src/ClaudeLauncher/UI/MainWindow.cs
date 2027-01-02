@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media.Animation;
 using System.Windows.Interop;
 using System.Windows.Media;
 using ClaudeLauncher.Core;
@@ -55,14 +56,16 @@ public class MainWindow : Window
         Drop += OnDrop;
 
         var root = new Grid();
-        root.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(228) });
+        root.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(240) });
         root.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
         var side = BuildSidebar();
         Grid.SetColumn(side, 0);
         root.Children.Add(side);
-        Grid.SetColumn(_host, 1);
-        root.Children.Add(_host);
+        // The page area sits on a soft accent glow that fades out from the top-left corner.
+        var stage = new Border { Background = Theme.Glow, Child = _host };
+        Grid.SetColumn(stage, 1);
+        root.Children.Add(stage);
         Content = root;
 
         Navigate("profiles");
@@ -79,19 +82,35 @@ public class MainWindow : Window
         var dock = new DockPanel { Margin = new Thickness(14, 22, 14, 16) };
 
         // Top: logo + name
-        var head = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(6, 0, 0, 22) };
+        var head = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(6, 0, 0, 24) };
         var app = Icons.App;
-        if (app != null) head.Children.Add(new Image { Source = app, Width = 34, Height = 34, Margin = new Thickness(0, 0, 10, 0) });
+        if (app != null)
+        {
+            var logoImg = new Image { Source = app, Width = 26, Height = 26 };
+            RenderOptions.SetBitmapScalingMode(logoImg, BitmapScalingMode.HighQuality);
+            head.Children.Add(new Border
+            {
+                Width = 42,
+                Height = 42,
+                CornerRadius = new CornerRadius(13),
+                Background = Theme.Tint(Theme.AccentHex, "22"),
+                BorderBrush = Theme.Tint(Theme.AccentHex, "44"),
+                BorderThickness = new Thickness(1),
+                Margin = new Thickness(0, 0, 12, 0),
+                Child = logoImg
+            });
+        }
         var names = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        names.Children.Add(Ui.Text("Claude", 15, null, true));
+        names.Children.Add(Ui.Text("Claude", 16, null, true));
         names.Children.Add(Ui.Text(Loc.T("Profiles", "Profilleri"), 12, Theme.Muted));
         head.Children.Add(names);
         DockPanel.SetDock(head, Dock.Top);
         dock.Children.Add(head);
 
         // Bottom: version
-        var ver = Ui.Text("v" + AppPaths.Version, 11.5, Theme.Muted);
-        ver.Margin = new Thickness(8, 8, 0, 0);
+        var ver = Ui.Pill("v" + AppPaths.Version, Theme.MutedHex);
+        ver.HorizontalAlignment = HorizontalAlignment.Left;
+        ver.Margin = new Thickness(6, 10, 0, 0);
         DockPanel.SetDock(ver, Dock.Bottom);
         dock.Children.Add(ver);
 
@@ -139,6 +158,21 @@ public class MainWindow : Window
         var p = GetPage(key);
         _host.Content = p;
         p.OnShown();
+        Transition();
+    }
+
+    /// <summary>A short fade-and-rise when a page appears.</summary>
+    void Transition()
+    {
+        try
+        {
+            var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+            _host.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(220)) { EasingFunction = ease });
+            var shift = new TranslateTransform(0, 12);
+            _host.RenderTransform = shift;
+            shift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(12, 0, TimeSpan.FromMilliseconds(240)) { EasingFunction = ease });
+        }
+        catch (Exception e) { Log.Write("Page transition error: " + e.Message); }
     }
 
     /// <summary>Switches to another page (the selection in the left menu is updated too).</summary>
