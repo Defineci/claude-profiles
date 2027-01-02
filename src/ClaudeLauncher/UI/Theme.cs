@@ -9,14 +9,14 @@ namespace ClaudeLauncher.UI;
 public static class Theme
 {
     // ---- Color palette (dark theme) ----
-    public const string BgHex = "#17171B";
-    public const string SidebarHex = "#1D1D22";
-    public const string CardHex = "#232329";
-    public const string CardHoverHex = "#2C2C34";
-    public const string FieldHex = "#1B1B20";
-    public const string LineHex = "#2F2F38";
-    public const string TextHex = "#ECECEF";
-    public const string MutedHex = "#9B9BA6";
+    public const string BgHex = "#131317";
+    public const string SidebarHex = "#18181D";
+    public const string CardHex = "#1E1E24";
+    public const string CardHoverHex = "#27272F";
+    public const string FieldHex = "#16161B";
+    public const string LineHex = "#2B2B34";
+    public const string TextHex = "#F0F0F3";
+    public const string MutedHex = "#9A9AA8";
     public const string AccentHex = "#D97757";
     public const string AccentHoverHex = "#E58A6B";
     public const string AccentPressHex = "#C4664A";
@@ -54,6 +54,34 @@ public static class Theme
     public static readonly SolidColorBrush FlyoutLine = Brush(FlyoutLineHex);
     public static readonly SolidColorBrush Hover = Brush(HoverHex);
 
+    /// <summary>Card fill: a very slight top-to-bottom gradient gives the cards some depth without any blur effect (which would soften the text).</summary>
+    public static readonly Brush CardFill = Gradient("#23232A", "#1C1C22");
+    /// <summary>Soft accent-colored glow in the top-left corner of the page area.</summary>
+    public static readonly Brush Glow = MakeGlow();
+
+    static Brush Gradient(string top, string bottom)
+    {
+        var b = new LinearGradientBrush((Color)ColorConverter.ConvertFromString(top), (Color)ColorConverter.ConvertFromString(bottom), 90);
+        b.Freeze();
+        return b;
+    }
+
+    static Brush MakeGlow()
+    {
+        var b = new RadialGradientBrush { Center = new Point(0.1, 0), GradientOrigin = new Point(0.1, 0), RadiusX = 0.9, RadiusY = 0.7 };
+        b.GradientStops.Add(new GradientStop(Color.FromArgb(0x26, 0xD9, 0x77, 0x57), 0));
+        b.GradientStops.Add(new GradientStop(Color.FromArgb(0x00, 0xD9, 0x77, 0x57), 1));
+        b.Freeze();
+        return b;
+    }
+
+    /// <summary>A see-through version of a #RRGGBB color; alpha is two hex digits ("26" = about 15%).</summary>
+    public static SolidColorBrush Tint(string hex, string alpha)
+    {
+        if (hex == null || hex.Length != 7 || hex[0] != '#') hex = AccentHex;
+        return Brush("#" + alpha + hex.Substring(1));
+    }
+
     public static readonly string[] BadgeColors =
         { "#E8662B", "#2F7FC1", "#2EA86A", "#7B4FC4", "#E3A21A", "#D6336C", "#14A89A", "#6B7078", "#E0562F", "#2B7A9E" };
 
@@ -79,26 +107,27 @@ public static class Theme
     public static readonly FontFamily MonoFont = new FontFamily("Cascadia Mono, Consolas, Courier New");
 
     // ---- Icon glyphs (Segoe MDL2 Assets) ----
-    public const string GProfiles = "";
-    public const string GLibrary = "";
-    public const string GSync = "";
-    public const string GSettings = "";
-    public const string GInfo = "";
-    public const string GAdd = "";
-    public const string GRefresh = "";
-    public const string GCheck = "";
-    public const string GCancel = "";
-    public const string GDelete = "";
-    public const string GPlay = "";
-    public const string GStop = "";
-    public const string GEdit = "";
-    public const string GFolder = "";
-    public const string GOpenWindow = "";
-    public const string GPower = "";
-    public const string GCopy = "";
-    public const string GLink = "";
+    public const string GProfiles = "\uE716";
+    public const string GLibrary = "\uE8F1";
+    public const string GSync = "\uE895";
+    public const string GSettings = "\uE713";
+    public const string GInfo = "\uE946";
+    public const string GAdd = "\uE710";
+    public const string GRefresh = "\uE72C";
+    public const string GCheck = "\uE73E";
+    public const string GCancel = "\uE711";
+    public const string GDelete = "\uE74D";
+    public const string GPlay = "\uE768";
+    public const string GStop = "\uE71A";
+    public const string GEdit = "\uE70F";
+    public const string GFolder = "\uE8B7";
+    public const string GOpenWindow = "\uE8A7";
+    public const string GPower = "\uE7E8";
+    public const string GCopy = "\uE8C8";
+    public const string GLink = "\uE71B";
     public const string GColor = "\uE790";
-    public const string GSearch = "";
+    public const string GCamera = "\uE722";
+    public const string GSearch = "\uE721";
 
     public static void Install(Application app)
     {
@@ -122,6 +151,10 @@ public static class Theme
   <SolidColorBrush x:Key=""AccentHoverBrush"" Color=""@AccentHover""/>
   <SolidColorBrush x:Key=""AccentPressBrush"" Color=""@AccentPress""/>
   <SolidColorBrush x:Key=""DangerBrush"" Color=""@Danger""/>
+  <LinearGradientBrush x:Key=""AccentGradient"" StartPoint=""0,0"" EndPoint=""0,1"">
+    <GradientStop Color=""@AccentHover"" Offset=""0""/>
+    <GradientStop Color=""@Accent"" Offset=""1""/>
+  </LinearGradientBrush>
 
   <!-- Normal düğme -->
   <Style x:Key=""BtnGhost"" TargetType=""Button"">
@@ -134,12 +167,12 @@ public static class Theme
       <Setter.Value>
         <ControlTemplate TargetType=""Button"">
           <Border x:Name=""Bd"" Background=""{StaticResource CardHoverBrush}"" BorderBrush=""{StaticResource LineBrush}""
-                  BorderThickness=""1"" CornerRadius=""9"" Padding=""{TemplateBinding Padding}"">
+                  BorderThickness=""1"" CornerRadius=""10"" Padding=""{TemplateBinding Padding}"">
             <ContentPresenter HorizontalAlignment=""Center"" VerticalAlignment=""Center""
                               TextElement.Foreground=""{TemplateBinding Foreground}""/>
           </Border>
           <ControlTemplate.Triggers>
-            <Trigger Property=""IsMouseOver"" Value=""True""><Setter TargetName=""Bd"" Property=""Background"" Value=""#3A3A44""/></Trigger>
+            <Trigger Property=""IsMouseOver"" Value=""True""><Setter TargetName=""Bd"" Property=""Background"" Value=""#34343E""/></Trigger>
             <Trigger Property=""IsPressed"" Value=""True""><Setter TargetName=""Bd"" Property=""Opacity"" Value=""0.8""/></Trigger>
             <Trigger Property=""IsEnabled"" Value=""False""><Setter Property=""Opacity"" Value=""0.45""/></Trigger>
           </ControlTemplate.Triggers>
@@ -159,7 +192,7 @@ public static class Theme
     <Setter Property=""Template"">
       <Setter.Value>
         <ControlTemplate TargetType=""Button"">
-          <Border x:Name=""Bd"" Background=""{StaticResource AccentBrush}"" CornerRadius=""9"" Padding=""{TemplateBinding Padding}"">
+          <Border x:Name=""Bd"" Background=""{StaticResource AccentGradient}"" CornerRadius=""10"" Padding=""{TemplateBinding Padding}"">
             <ContentPresenter HorizontalAlignment=""Center"" VerticalAlignment=""Center""
                               TextElement.Foreground=""{TemplateBinding Foreground}""/>
           </Border>
@@ -231,16 +264,21 @@ public static class Theme
     <Setter Property=""Template"">
       <Setter.Value>
         <ControlTemplate TargetType=""RadioButton"">
-          <Border x:Name=""Bd"" Background=""Transparent"" CornerRadius=""10"" Padding=""12,10"" Margin=""0,2"">
-            <ContentPresenter VerticalAlignment=""Center"" TextElement.Foreground=""{TemplateBinding Foreground}""/>
-          </Border>
+          <Grid>
+            <Border x:Name=""Bd"" Background=""Transparent"" CornerRadius=""10"" Padding=""14,10,12,10"" Margin=""0,2"">
+              <ContentPresenter VerticalAlignment=""Center"" TextElement.Foreground=""{TemplateBinding Foreground}""/>
+            </Border>
+            <Border x:Name=""Bar"" Width=""3"" Height=""18"" CornerRadius=""2"" Background=""{StaticResource AccentBrush}""
+                    HorizontalAlignment=""Left"" VerticalAlignment=""Center"" Margin=""3,0,0,0"" Visibility=""Collapsed""/>
+          </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property=""IsMouseOver"" Value=""True"">
-              <Setter TargetName=""Bd"" Property=""Background"" Value=""#14FFFFFF""/>
+              <Setter TargetName=""Bd"" Property=""Background"" Value=""#12FFFFFF""/>
               <Setter Property=""Foreground"" Value=""{StaticResource TextBrush}""/>
             </Trigger>
             <Trigger Property=""IsChecked"" Value=""True"">
-              <Setter TargetName=""Bd"" Property=""Background"" Value=""#2CD97757""/>
+              <Setter TargetName=""Bd"" Property=""Background"" Value=""#26D97757""/>
+              <Setter TargetName=""Bar"" Property=""Visibility"" Value=""Visible""/>
               <Setter Property=""Foreground"" Value=""{StaticResource TextBrush}""/>
             </Trigger>
           </ControlTemplate.Triggers>

@@ -91,17 +91,90 @@ public static class Ui
         return b;
     }
 
-    public static Border Card(UIElement child, double pad = 18)
+    public static Border Card(UIElement child, double pad = 18, bool hover = false)
     {
-        return new Border
+        var b = new Border
         {
-            Background = Theme.Card,
+            Background = Theme.CardFill,
             BorderBrush = Theme.Line,
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(14),
+            CornerRadius = new CornerRadius(16),
             Padding = new Thickness(pad),
             Child = child
         };
+        if (hover)
+        {
+            b.MouseEnter += (s, e) => b.Background = Theme.CardHover;
+            b.MouseLeave += (s, e) => b.Background = Theme.CardFill;
+        }
+        return b;
+    }
+
+    static readonly SolidColorBrush RowHoverBrush = Theme.Brush("#0FFFFFFF");
+
+    /// <summary>Wraps a list row so it gets a soft highlight under the mouse.</summary>
+    public static Border HoverRow(UIElement child)
+    {
+        var b = new Border { CornerRadius = new CornerRadius(12), Background = Brushes.Transparent, Child = child };
+        b.MouseEnter += (s, e) => b.Background = RowHoverBrush;
+        b.MouseLeave += (s, e) => b.Background = Brushes.Transparent;
+        return b;
+    }
+
+    /// <summary>Small rounded label with a tinted background; hex is #RRGGBB. dot = a small filled circle in front of the text.</summary>
+    public static Border Pill(string text, string hex, bool dot = false, double fontSize = 11.5)
+    {
+        var row = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+        if (dot)
+            row.Children.Add(new Border { Width = 6, Height = 6, CornerRadius = new CornerRadius(3), Background = Theme.Brush(hex), Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center });
+        row.Children.Add(new TextBlock { Text = text, FontSize = fontSize, FontWeight = FontWeights.SemiBold, Foreground = Theme.Brush(hex), VerticalAlignment = VerticalAlignment.Center });
+        return new Border
+        {
+            CornerRadius = new CornerRadius(20),
+            Padding = new Thickness(9, 3, 9, 3),
+            Background = Theme.Tint(hex, "26"),
+            VerticalAlignment = VerticalAlignment.Center,
+            Child = row
+        };
+    }
+
+    /// <summary>A list heading: title with an optional small count label next to it.</summary>
+    public static StackPanel SectionHeader(string title, string pill)
+    {
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(2, 6, 0, 10) };
+        row.Children.Add(Text(title, 15, null, true));
+        if (!string.IsNullOrEmpty(pill))
+        {
+            var p = Pill(pill, Theme.MutedHex);
+            p.Margin = new Thickness(10, 0, 0, 0);
+            row.Children.Add(p);
+        }
+        return row;
+    }
+
+    /// <summary>Friendly empty-state card: round icon, title and a short explanation.</summary>
+    public static Border Empty(string glyph, string title, string text)
+    {
+        var circle = new Border
+        {
+            Width = 64,
+            Height = 64,
+            CornerRadius = new CornerRadius(32),
+            Background = Theme.Tint(Theme.AccentHex, "22"),
+            BorderBrush = Theme.Tint(Theme.AccentHex, "44"),
+            BorderThickness = new Thickness(1),
+            HorizontalAlignment = HorizontalAlignment.Center,
+            Margin = new Thickness(0, 6, 0, 14),
+            Child = Icon(glyph, 26, Theme.Accent)
+        };
+        var t1 = Text(title, 17, null, true);
+        t1.HorizontalAlignment = HorizontalAlignment.Center;
+        t1.Margin = new Thickness(0, 0, 0, 6);
+        var t2 = Muted(text, 13);
+        t2.TextAlignment = TextAlignment.Center;
+        t2.MaxWidth = 520;
+        t2.HorizontalAlignment = HorizontalAlignment.Center;
+        return Card(Col(circle, t1, t2), 34);
     }
 
     public static Border Divider(double vMargin = 10)

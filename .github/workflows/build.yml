@@ -14,25 +14,48 @@ jobs:
   # Fast logic tests of the non-UI code (settings, MCP config merge, skill library, bridge, updater parsing).
   test:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
       - name: Build tests
-        run: dotnet build tests/Verify/Verify.csproj -c Release
+        shell: bash
+        run: dotnet build tests/Verify/Verify.csproj -c Release 2>&1 | tee "$RUNNER_TEMP/test-build.log"
       - name: Run tests (English UI, then Turkish UI)
+        shell: bash
         run: |
-          set -e
           for L in en tr; do
             T=$(mktemp -d)
             echo "=== language: $L"
-            (cd "$T" && TESTLANG=$L HOME="$T/home" XDG_DATA_HOME="$T/xdg" dotnet "$GITHUB_WORKSPACE/tests/Verify/bin/Release/net8.0/Verify.dll")
+            (cd "$T" && TESTLANG=$L HOME="$T/home" XDG_DATA_HOME="$T/xdg" dotnet "$GITHUB_WORKSPACE/tests/Verify/bin/Release/net8.0/Verify.dll") 2>&1 | tee -a "$RUNNER_TEMP/test-run.log"
           done
+      - name: Report a test failure as an issue (so it can be read without opening the logs)
+        if: failure() && github.event_name == 'push'
+        continue-on-error: true
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          {
+            echo "Commit ${GITHUB_SHA}"
+            echo
+            echo '```'
+            cat "$RUNNER_TEMP/test-build.log" "$RUNNER_TEMP/test-run.log" 2>/dev/null | grep -E 'error|FAIL|basarisiz|failed' | awk '!seen[$0]++' | head -40
+            echo '```'
+          } > "$RUNNER_TEMP/issue-body.md"
+          gh issue create --title "Tests failed on ${GITHUB_SHA:0:7}" --body-file "$RUNNER_TEMP/issue-body.md"
 
   # The real app: WPF, so it has to be built on Windows.
   build:
     runs-on: windows-latest
+    permissions:
+      contents: read
+      issues: write
     outputs:
       version: ${{ steps.ver.outputs.version }}
     steps:
@@ -68,7 +91,7 @@ jobs:
           if ($env:REPORT_ENDPOINT) { Write-Host "::notice title=Report endpoint::built in (automatic sending is on)" } else { Write-Host "::notice title=Report endpoint::NOT set (reports fall back to GitHub)" }
           dotnet publish src/ClaudeLauncher/ClaudeLauncher.csproj -c Release -r win-x64 --self-contained true `
             -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true `
-            "-p:Version=$env:VERSION" "-p:ReportEndpoint=$env:REPORT_ENDPOINT" -o dist
+            "-p:Version=$env:VERSION" "-p:ReportEndpoint=$env:REPORT_ENDPOINT" -o dist 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/publish.log"
 
       - name: Make sure Inno Setup is available
         shell: pwsh
@@ -84,7 +107,7 @@ jobs:
 
       - name: Create the installer
         shell: pwsh
-        run: '& $env:ISCC "/DAppVersion=$env:VERSION" installer/Setup.iss'
+        run: '& $env:ISCC "/DAppVersion=$env:VERSION" installer/Setup.iss 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/iscc.log"'
 
       - name: Collect release files
         shell: pwsh
@@ -102,6 +125,29 @@ jobs:
           name: claude-profiles-windows
           path: out/*
           if-no-files-found: error
+
+      # When the build fails, the compiler errors are put into an issue, so they can be read (and fixed) without opening the logs.
+      - name: Report a build failure as an issue
+        if: failure() && github.event_name == 'push'
+        continue-on-error: true
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          $lines = @()
+          foreach ($f in @("$env:RUNNER_TEMP/publish.log", "$env:RUNNER_TEMP/iscc.log")) {
+            if (Test-Path $f) {
+              $lines += Get-Content $f | Where-Object { $_ -match ': error |^Error|Error on line' } | ForEach-Object { $_.Trim() }
+            }
+          }
+          $lines = @($lines | Select-Object -Unique | Select-Object -First 40)
+          if ($lines.Count -eq 0) { $lines = @('(no compiler errors were captured - a different step failed)') }
+          $fence = '```'
+          $nl = [Environment]::NewLine
+          $body = "Commit $env:GITHUB_SHA" + $nl + $nl + $fence + $nl + ($lines -join $nl) + $nl + $fence
+          Set-Content -Path "$env:RUNNER_TEMP/issue-body.md" -Value $body -Encoding utf8
+          gh issue create --title "Build failed on $($env:GITHUB_SHA.Substring(0,7))" --body-file "$env:RUNNER_TEMP/issue-body.md"
 
   # Publishes the files on the GitHub Releases page.
   # Releasing = change <Version> in src/ClaudeLauncher/ClaudeLauncher.csproj and push to main:
